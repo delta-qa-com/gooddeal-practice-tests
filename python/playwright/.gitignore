@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Reports and screenshots
+reports/
+screenshots/
+*.png
+junit*.xml
+test-results/

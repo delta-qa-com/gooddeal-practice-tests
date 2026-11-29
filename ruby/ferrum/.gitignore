@@ -1,0 +1,9 @@
+vendor/
+.bundle/
+# Written by `bundle install`; it would keep the path given by DELTA_QA_VISION_PATH.
+Gemfile.lock
+# Reports and screenshots
+reports/
+screenshots/
+*.png
+junit*.xml

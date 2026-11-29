@@ -1,0 +1,16 @@
+{
+  "name": "gooddeal-cypress",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cypress examples for the GoodDeal demo store, with Delta-QA Vision",
+  "license": "MIT",
+  "scripts": {
+    "test": "cypress run --browser chrome",
+    "test:vision": "cypress run --browser chrome --spec cypress/e2e/vision.cy.js"
+  },
+  "devDependencies": {
+    "@delta-qa/vision": "latest",
+    "cypress": "^16.4.0",
+    "puppeteer-core": "^25.19.0"
+  }
+}

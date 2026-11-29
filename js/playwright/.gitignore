@@ -1,0 +1,6 @@
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+# Screenshot baselines depend on the OS and the browser: take your own with --update-snapshots.
+*-snapshots/

@@ -1,0 +1,71 @@
+# GoodDeal with Playwright and pytest
+
+Playwright tests in Python (sync API), run by pytest with the `page` fixture of pytest-playwright. The tests drive [GoodDeal](https://delta-qa.com/playground/), a free demo store made to practise test automation: nothing in it is
+real, no order is placed and no payment is taken.
+
+## Prerequisites
+
+- Python 3.10 or later
+- Google Chrome (Vision takes pages in Chrome, Chromium or Edge)
+- No browser to download: the tests use the Google Chrome installed (`--browser-channel chrome`, in `pytest.ini`)
+
+## Installation
+
+```sh
+cd python/playwright
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+## Run the tests
+
+The Vision tests run only when `DELTAQA_API_KEY` holds an API key of your Delta-QA workspace (`dqa_…`); a free
+[Delta-QA](https://delta-qa.com) account gives one. Without it they are skipped, with a message saying what to
+set.
+
+```sh
+export DELTAQA_API_KEY=dqa_…   # never commit it: use a secret of your CI
+.venv/bin/pytest
+```
+
+`DELTAQA_SERVER_URL` points them to a Delta-QA server other than the SaaS. Delta-QA files each run under a commit:
+`run.py` reads the commit, its tag, the branch and the base branch in the variables of GitHub Actions or
+GitLab CI, else in git (the commit checked out, its tag, the current branch, no base branch).
+
+## What the tests do
+
+Four journeys through the store, each one a Vision test.
+
+| Journey | What the shopper does, and what the test asserts | Vision checks |
+|---|---|---|
+| Order a tracksuit | Opens the shop (14 products), searches for *tracksuit* (2 results), adds the Delta Tech Fleece Tracksuit without a size (*Please select a size.*), then size M × 2, applies `DEMO10` in the cart ($324.00), places the order with nothing filled in (11 errors), fills in the checkout with the card `4242 4242 4242 4242`, and sees the order confirmed with a number like `GD-12345` | 8 |
+| Declined card | Puts the tracksuit in the cart and pays with `4000 0000 0000 0002`: the card is declined, and the shopper stays on the checkout | 1 |
+| Contact form | Opens the form, sends it empty (4 errors), then fills it in and sends it: the message gets a ticket number like `GD-T-1234` | 3 |
+| Sign in | Opens the sign-in form, sends it empty (2 errors), then signs in with `demo@gooddeal.test` / `Demo1234`: the store goes back to its home page and names the account in its header | 3 |
+
+`test_journeys_vision.py` opens a Vision test on the browser for each journey, and calls `check` at each step
+once the page shows what the test asserts. Each page is taken at 1280×800 and 390×844. The order number
+(`#order-number`) and the ticket number (`#ticket-number`) change on every run, on purpose: their checks
+ignore them. The Vision test closes at the end of the journey, and a verdict `UNRESOLVED`, `REJECTED` or
+`FAILED` fails the test.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `test_journeys_vision.py` | The four journeys, each a Vision test |
+| `run.py` | The commit, tag and branches of the run |
+| `conftest.py` | The context of the `page` fixture: the store's address, a 1280×800 screen at density 1 |
+| `pytest.ini` | Google Chrome as the browser |
+
+## Settings
+
+| Variable | Purpose |
+|---|---|
+| `PLAYGROUND_URL` | Another copy of the store; `https://delta-qa.com/playground/` when not set |
+| `--headed` | The option of pytest-playwright that shows the browser |
+
+## Links
+
+- The store: [GoodDeal](https://delta-qa.com/playground/)
+- The SDK: [Delta-QA Vision for Python](https://github.com/delta-qa-com/delta-qa-vision/tree/main/python)

@@ -1,0 +1,22 @@
+{
+    "name": "gooddeal/practice-tests-php-selenium",
+    "description": "Practice tests of the GoodDeal demo store with php-webdriver and PHPUnit, with Delta-QA Vision",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4"
+    },
+    "require-dev": {
+        "delta-qa/vision": "*",
+        "php-webdriver/webdriver": "^1.16",
+        "phpunit/phpunit": "^13.4"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "GoodDeal\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

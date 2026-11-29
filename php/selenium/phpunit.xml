@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache"
+         displayDetailsOnTestsThatTriggerWarnings="true"
+         displayDetailsOnSkippedTests="true">
+    <testsuites>
+        <testsuite name="vision">
+            <file>tests/JourneysVisionTest.php</file>
+        </testsuite>
+    </testsuites>
+    <!-- The tests are the code under watch: a deprecation inside a dependency is the dependency's to fix. -->
+    <source ignoreIndirectDeprecations="true">
+        <include>
+            <directory>tests</directory>
+        </include>
+    </source>
+</phpunit>

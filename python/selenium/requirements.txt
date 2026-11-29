@@ -1,0 +1,4 @@
+selenium==4.54.0
+pytest==9.2.0
+# Delta-QA Vision, for test_journeys_vision.py only.
+delta-qa-vision

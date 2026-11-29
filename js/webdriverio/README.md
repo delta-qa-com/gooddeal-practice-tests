@@ -1,0 +1,59 @@
+# GoodDeal tests with WebdriverIO
+
+WebdriverIO tests (WDIO test runner, Mocha) of [GoodDeal](https://delta-qa.com/playground/), the free demo
+store of Delta-QA, with a [Delta-QA Vision](https://github.com/delta-qa-com/delta-qa-vision/tree/main/js) check at every
+step.
+
+## Prerequisites
+
+- Node.js 22 or later
+- Google Chrome installed: WebdriverIO drives it and downloads the matching ChromeDriver on the first run
+
+## Installation
+
+```sh
+npm install
+```
+
+## Run the tests
+
+```sh
+DELTAQA_API_KEY=dqa_… npm test
+```
+
+Without `DELTAQA_API_KEY`, the Vision suite is reported as skipped, its title saying what to set.
+A free [Delta-QA](https://delta-qa.com) account gives you an API key.
+`DELTAQA_SERVER_URL` names your Delta-QA server when it is not the SaaS; `PLAYGROUND_URL` points the tests
+at another copy of the store; `HEADED=1` shows the browser.
+
+## What each test does
+
+| Spec | Test | What it checks |
+|---|---|---|
+| `vision.e2e.js` | order a tracksuit, from the search to the confirmation | the search finds the tracksuit; Add to Cart asks for a size; size M, quantity 2 is added; `DEMO10` takes 10% off; an empty checkout lists its 11 errors; the card `4242 4242 4242 4242` confirms the order and shows an order number |
+| | a declined card keeps the shopper on the checkout | the card `4000 0000 0000 0002` is declined and the shopper stays on the checkout |
+| | send a message from the contact form | an empty form lists its 4 errors; a filled form shows a ticket number |
+| | sign in with the demo account | an empty form lists its 2 errors; `demo@gooddeal.test` / `Demo1234` signs in and the header names the account |
+
+Each journey is one Vision test: at every step, once the page shows what the assertions expect, Vision
+checks it at 1280×800 and 390×844, with `#order-number` and `#ticket-number` ignored. Each test gets a new browser
+session, so no test sees the cart or the account of another one.
+
+## How the Vision tests use the SDK
+
+```js
+import { open } from "@delta-qa/vision/webdriverio";
+
+vision = await open(browser, visionSettings("order")); // id, name, app, commit, tag, branch, baseBranch, sizes
+await vision.check("Home");
+await vision.check("Order confirmed", { ignore: ["#order-number"] });
+await vision.close(); // waits for Delta-QA's verdict: a difference that awaits a judgment fails the test
+```
+
+The test closes its Vision test at its end, and `afterEach` closes one that a failed step left open: in
+Mocha, a failing `afterEach` would skip the tests after it. Vision takes the page in a classic WebDriver
+session, so `wdio.conf.js` gives the browser `'wdio:enforceWebDriverClassic': true`, and screen density 1,
+the only one Vision takes. `visionSettings` (in `../shared/run.cjs`) reads the commit, the tag and the
+branches in GitHub Actions or GitLab CI, and elsewhere from git.
+
+See the [SDK README](https://github.com/delta-qa-com/delta-qa-vision/tree/main/js) for every setting.

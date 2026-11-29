@@ -1,0 +1,15 @@
+{
+  "name": "gooddeal-testcafe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TestCafe examples for the GoodDeal demo store, with Delta-QA Vision",
+  "license": "MIT",
+  "scripts": {
+    "test": "testcafe \"tests/*.test.js\""
+  },
+  "devDependencies": {
+    "@delta-qa/vision": "latest",
+    "puppeteer-core": "^25.19.0",
+    "testcafe": "^3.7.8"
+  }
+}

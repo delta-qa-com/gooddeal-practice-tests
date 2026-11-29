@@ -1,0 +1,9 @@
+vendor/
+.phpunit.cache/
+# Written by `composer install`; it would keep the path of a local copy of the SDK.
+composer.lock
+# Reports and screenshots
+reports/
+screenshots/
+*.png
+junit*.xml

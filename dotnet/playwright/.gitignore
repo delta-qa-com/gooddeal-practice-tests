@@ -1,0 +1,13 @@
+# .NET build output and test reports
+bin/
+obj/
+TestResults/
+*.trx
+# Screenshots and traces a failing test may leave
+*.png
+*.zip
+# IDE files
+.vs/
+.idea/
+.vscode/
+*.user

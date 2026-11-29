@@ -1,0 +1,9 @@
+# Maven build output and test reports
+target/
+# Screenshots and traces a failing test may leave
+*.png
+*.zip
+# IDE files
+.idea/
+*.iml
+.vscode/

@@ -1,0 +1,15 @@
+{
+  "name": "gooddeal-playwright",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright examples for the GoodDeal demo store, with Delta-QA Vision",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test",
+    "test:vision": "playwright test --grep @vision"
+  },
+  "devDependencies": {
+    "@delta-qa/vision": "latest",
+    "@playwright/test": "^1.65.0"
+  }
+}

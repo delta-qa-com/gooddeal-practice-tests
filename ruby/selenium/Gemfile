@@ -1,0 +1,7 @@
+source "https://rubygems.org"
+
+gem "rspec", "3.13.2"
+gem "selenium-webdriver", "4.54.0"
+
+# Delta-QA Vision, for the Vision tests. DELTA_QA_VISION_PATH installs it from a copy of the SDK on disk.
+gem "delta-qa-vision", **(ENV["DELTA_QA_VISION_PATH"] ? { path: ENV["DELTA_QA_VISION_PATH"] } : {})

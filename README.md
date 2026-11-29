@@ -4,11 +4,32 @@ Example end-to-end tests for **[GoodDeal](https://delta-qa.com/playground/)**, a
 practise test automation. Use it to learn or show Playwright, Cypress, Selenium, any other tool, or
 testing by hand. No sign-up is needed, and nothing is real: no order is placed, no payment is taken.
 
-| Folder | Tool | Tests |
-|---|---|---|
-| [`playwright/`](playwright/) | Playwright (TypeScript) | shop, cart, checkout, sign-in, screenshot comparison |
-| [`cypress/`](cypress/) | Cypress (JavaScript) | size check, promo code, sign-in, order |
-| [`selenium-python/`](selenium-python/) | Selenium + pytest | size check, promo code, sign-in, order |
+Pick your language: each folder holds the same four journeys, ready to run, for each tool of that
+language. Each journey is one test with a [Delta-QA Vision](https://github.com/delta-qa-com/delta-qa-vision) check at
+every step.
+
+| Language | Folder | Tools | Vision SDK |
+|---|---|---|---|
+| JavaScript / TypeScript | [`js/`](js/) | Playwright, Cypress, Puppeteer, WebdriverIO, TestCafe, selenium-webdriver | [`vision/js`](https://github.com/delta-qa-com/delta-qa-vision/tree/main/js) |
+| Java | [`java/`](java/) | Selenium, Playwright | [`vision/java`](https://github.com/delta-qa-com/delta-qa-vision/tree/main/java) |
+| Python | [`python/`](python/) | Selenium, Playwright | [`vision/python`](https://github.com/delta-qa-com/delta-qa-vision/tree/main/python) |
+| .NET | [`dotnet/`](dotnet/) | Selenium, Playwright | [`vision/dotnet`](https://github.com/delta-qa-com/delta-qa-vision/tree/main/dotnet) |
+| Ruby | [`ruby/`](ruby/) | Selenium, Capybara, Playwright, Watir, Ferrum | [`vision/ruby`](https://github.com/delta-qa-com/delta-qa-vision/tree/main/ruby) |
+| PHP | [`php/`](php/) | Selenium (php-webdriver) | [`vision/php`](https://github.com/delta-qa-com/delta-qa-vision/tree/main/php) |
+
+### The four journeys
+
+| Journey | Steps |
+|---|---|
+| Order a tracksuit | home, search, product (size missing, then added), cart with `DEMO10`, checkout (errors, filled in), order confirmed |
+| Declined card | product, checkout, the card `4000 0000 0000 0002` refused |
+| Contact form | form, every error, message sent |
+| Sign in | form, every error, home signed in with the demo account |
+
+The Vision tests take each page at 1280 × 800 and 390 × 844, and leave out the two numbers that change on
+purpose. They run only when `DELTAQA_API_KEY` is set; without it they are skipped. A free
+[Delta-QA](https://delta-qa.com) account gives you an API key. A few older example tests, in
+`js/playwright`, `js/cypress` and `python/selenium`, need no key.
 
 ## The store
 
@@ -47,21 +68,8 @@ Missing a case? [Request a practice case](https://delta-qa.com/playground/reques
 
 ## Run the tests
 
-Each folder runs against `https://delta-qa.com/playground/`; set `GOODDEAL_URL` to point elsewhere.
-
-```sh
-# Playwright
-cd playwright && npm install && npx playwright install chromium
-npx playwright test --update-snapshots   # first run: takes the screenshot baselines
-npx playwright test
-
-# Cypress
-cd cypress && npm install && npx cypress run
-
-# Selenium (Python 3.9+, Chrome installed)
-cd selenium-python && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/pytest
-```
+Each folder has its own README: prerequisites, installation, how to run the tests. Every test runs against `https://delta-qa.com/playground/`; set `PLAYGROUND_URL` to point
+elsewhere.
 
 Please keep the load light: these are examples, not load tests.
 
