@@ -8,6 +8,7 @@
 "use strict";
 
 const { execFileSync } = require("node:child_process");
+const path = require("node:path");
 const { journeys, sizes } = require("./data.cjs");
 
 /** A variable of the environment, `null` when it is not set or empty. */
@@ -79,7 +80,10 @@ function readRun() {
  * @param {keyof typeof journeys} journey
  */
 function visionSettings(journey) {
-  return { ...journeys[journey], app: "GoodDeal playground", ...readRun(), sizes };
+  // Each demo has tests of its own in Delta-QA: the demo is in the id and the name of each test. The demo is the folder its runner starts in (js/playwright, js/cypress…).
+  const demo = `js-${path.basename(process.cwd())}`;
+  const { id, name } = journeys[journey];
+  return { id: `${demo}/${id}`, name: `${name} (${demo})`, app: "GoodDeal playground", ...readRun(), sizes };
 }
 
 module.exports = { baseUrl, visionEnabled, skipReason, readRun, visionSettings };

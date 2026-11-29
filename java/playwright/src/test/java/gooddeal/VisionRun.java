@@ -29,8 +29,11 @@ final class VisionRun {
     /** Why the Vision tests are skipped without a key. */
     static final String SKIPPED = "Vision tests skipped: set DELTAQA_API_KEY to an API key of your Delta-QA workspace to run them";
 
+    /** Each demo has tests of its own in Delta-QA: the demo is in the id and the name of each test. */
+    private static final String DEMO = "java-playwright";
+
     static VisionSettings settings(String id, String name) {
-        return new VisionSettings(id, name, "GoodDeal playground", commit(), tag(), branch(), baseBranch(), SIZES, true);
+        return new VisionSettings(DEMO + "/" + id, name + " (" + DEMO + ")", "GoodDeal playground", commit(), tag(), branch(), baseBranch(), SIZES, true);
     }
 
     private static String commit() {

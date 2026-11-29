@@ -47,8 +47,9 @@ final class JourneysVisionTest extends TestCase
     public function testJourneyWithVision(string $method, string $id, string $name): void
     {
         $vision = Vision::open($this->driver, new VisionSettings(...[
-            'id' => $id,
-            'name' => $name,
+            // Each demo has tests of its own in Delta-QA: the demo is in the id and the name of each test.
+            'id' => 'php-selenium/' . $id,
+            'name' => $name . ' (php-selenium)',
             'app' => 'GoodDeal playground',
             // Each page is taken twice: on a laptop screen and on a phone.
             'sizes' => [new Size(1280, 800), new Size(390, 844)],

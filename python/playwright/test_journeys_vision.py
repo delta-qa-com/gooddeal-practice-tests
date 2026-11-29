@@ -57,8 +57,9 @@ def fill_checkout(page: Page, card_number: str):
 def open_vision(page, test_id, name):
     """Opens the Vision test of a journey. The `with` block closes it: a verdict UNRESOLVED, REJECTED or FAILED raises, and fails the test."""
     settings = VisionSettings(
-        id=test_id,
-        name=name,
+        # Each demo has tests of its own in Delta-QA: the demo is in the id and the name of each test.
+        id=f"python-playwright/{test_id}",
+        name=f"{name} (python-playwright)",
         app="GoodDeal playground",
         # Each page is taken twice: on a laptop screen and on a phone.
         sizes=[Size(1280, 800), Size(390, 844)],

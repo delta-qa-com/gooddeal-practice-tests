@@ -15,7 +15,8 @@ module GoodDealVision
   def self.open(target, id, name, &block)
     # Required here: without a key, the SDK need not be installed.
     require "delta_qa/vision"
-    DeltaQa::Vision.open(target, id: id, name: name, app: "GoodDeal playground",
+    # Each demo has tests of its own in Delta-QA: the demo is in the id and the name of each test.
+    DeltaQa::Vision.open(target, id: "ruby-capybara/#{id}", name: "#{name} (ruby-capybara)", app: "GoodDeal playground",
                                  # Each page is taken twice: on a laptop screen and on a phone.
                                  sizes: [DeltaQa::Vision::Size.new(1280, 800), DeltaQa::Vision::Size.new(390, 844)],
                                  **GoodDealRun.read, &block)

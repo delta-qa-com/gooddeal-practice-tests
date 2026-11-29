@@ -16,7 +16,10 @@ public static class VisionRun
     /// <summary>Whether the Vision tests can run: they need a Delta-QA API key.</summary>
     public static bool Enabled => Env("DELTAQA_API_KEY") != "";
 
-    public static VisionSettings Settings(string id, string name) => new(id, name, Commit())
+    /// <summary>Each demo has tests of its own in Delta-QA: the demo is in the id and the name of each test.</summary>
+    private const string Demo = "dotnet-playwright";
+
+    public static VisionSettings Settings(string id, string name) => new($"{Demo}/{id}", $"{name} ({Demo})", Commit())
     {
         App = "GoodDeal playground",
         Tag = Tag(),
