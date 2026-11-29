@@ -22,13 +22,9 @@ mvn test-compile
 ### Delta-QA Vision SDK version
 
 The tests depend on `com.delta-qa:delta-qa-vision-sdk-java`. Its version is the property
-`deltaqa.vision.version` of [`pom.xml`](pom.xml): set it to the latest release of the SDK, in the
-file or on the command line (`mvn test -Ddeltaqa.vision.version=X.Y.Z`). The SDK is released with
-Delta-QA, so its version is the Delta-QA release that published it.
-
-Until the SDK is published, build it yourself: in a clone of
-[delta-qa-com/delta-qa-vision](https://github.com/delta-qa-com/delta-qa-vision), `mvn install -DskipTests -f java/pom.xml`
-installs version `0.0.0` in your local Maven repository, the default value of the property.
+`deltaqa.vision.version` of [`pom.xml`](pom.xml), the range `[0.0.1-beta2,)`: Maven takes the latest
+release of the SDK on Maven Central, beta releases included. To pin one, set the property in the file or
+on the command line (`mvn test -Ddeltaqa.vision.version=X.Y.Z`).
 
 ## Run the tests
 

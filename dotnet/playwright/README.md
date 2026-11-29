@@ -25,19 +25,9 @@ for `dotnet test`.
 ### Delta-QA Vision SDK version
 
 The tests depend on the package `DeltaQa.Vision.Playwright`. Its version is the property `DeltaQaVisionVersion` of
-[`GoodDeal.Playwright.Tests.csproj`](GoodDeal.Playwright.Tests.csproj): set it to the latest release of the
-SDK, in the file or on the command line (`dotnet restore -p:DeltaQaVisionVersion=X.Y.Z`). The SDK is
-released with Delta-QA, so its version is the Delta-QA release that published it.
-
-Until the SDK is published, pack it yourself from a clone of
-[delta-qa-com/delta-qa-vision](https://github.com/delta-qa-com/delta-qa-vision): this gives version `0.0.0`, the default
-value of the property.
-
-```sh
-dotnet pack <vision>/dotnet/src/DeltaQa.Vision.Core/DeltaQa.Vision.Core.csproj -o <packages>
-dotnet pack <vision>/dotnet/src/DeltaQa.Vision.Playwright/DeltaQa.Vision.Playwright.csproj -o <packages>
-dotnet restore --source <packages> --source https://api.nuget.org/v3/index.json
-```
+[`GoodDeal.Playwright.Tests.csproj`](GoodDeal.Playwright.Tests.csproj), the floating version `*-*`: NuGet restores the latest
+release of the SDK, beta releases included. To pin one, set the property in the file or on the command line
+(`dotnet restore -p:DeltaQaVisionVersion=X.Y.Z`).
 
 ## Run the tests
 

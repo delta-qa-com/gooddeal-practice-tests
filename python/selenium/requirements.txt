@@ -1,4 +1,4 @@
 selenium==4.54.0
 pytest==9.2.0
-# Delta-QA Vision, for test_journeys_vision.py only.
-delta-qa-vision
+# Delta-QA Vision, for test_journeys_vision.py only: its latest release, beta releases included.
+delta-qa-vision>=0.0.1b2

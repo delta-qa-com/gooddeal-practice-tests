@@ -11,7 +11,7 @@
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- The Delta-QA Vision SDK for Java: see README.md, "Delta-QA Vision SDK version". -->
-        <deltaqa.vision.version>0.0.0</deltaqa.vision.version>
+        <deltaqa.vision.version>[0.0.1-beta2,)</deltaqa.vision.version>
         <playwright.version>1.65.0</playwright.version>
         <junit.version>6.0.2</junit.version>
     </properties>

@@ -9,7 +9,7 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <!-- The Delta-QA Vision SDK for .NET: see README.md, "Delta-QA Vision SDK version". -->
-    <DeltaQaVisionVersion Condition="'$(DeltaQaVisionVersion)' == ''">0.0.0</DeltaQaVisionVersion>
+    <DeltaQaVisionVersion Condition="'$(DeltaQaVisionVersion)' == ''">*-*</DeltaQaVisionVersion>
   </PropertyGroup>
 
   <ItemGroup>

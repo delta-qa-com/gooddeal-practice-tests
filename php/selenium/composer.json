@@ -7,7 +7,7 @@
         "php": ">=8.4"
     },
     "require-dev": {
-        "delta-qa/vision": "*",
+        "delta-qa/vision": "*@beta",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4"
     },
