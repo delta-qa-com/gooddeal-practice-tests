@@ -1,0 +1,13 @@
+{
+  "name": "gooddeal-cypress",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "cypress run"
+  },
+  "license": "MIT",
+  "description": "Cypress examples for the GoodDeal demo store",
+  "devDependencies": {
+    "cypress": "^13.17.0"
+  },
+  "private": true
+}

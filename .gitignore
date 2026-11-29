@@ -1,0 +1,10 @@
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+test-results/
+playwright-report/
+# Screenshot baselines depend on the OS and the browser: take your own with --update-snapshots.
+*-snapshots/
+cypress/screenshots/
+cypress/videos/

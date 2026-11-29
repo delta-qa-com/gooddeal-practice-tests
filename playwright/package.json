@@ -1,0 +1,16 @@
+{
+  "name": "gooddeal-playwright",
+  "version": "1.0.0",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "playwright test"
+  },
+  "license": "MIT",
+  "description": "Playwright examples for the GoodDeal demo store",
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  },
+  "private": true
+}
