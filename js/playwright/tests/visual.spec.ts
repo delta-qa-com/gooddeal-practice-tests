@@ -10,21 +10,23 @@ test('the shop looks the same as its baseline', async ({ page }) => {
 test('the order confirmation, with its order number ignored', async ({ page }) => {
   await page.goto('product?id=tech-fleece-tracksuit');
   await page.getByRole('radio', { name: 'M', exact: true }).check();
-  await page.locator('#add-to-cart').click();
+  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await expect(page.getByRole('status')).toContainText('Added');
   await page.goto('checkout');
-  await page.locator('#email').fill('alex@example.com');
-  await page.locator('#full-name').fill('Alex Martin');
-  await page.locator('#address').fill('12 Station Road');
-  await page.locator('#city').fill('Leeds');
-  await page.locator('#postal-code').fill('LS1 4DY');
-  await page.locator('#country').click();
+  await page.getByLabel('Email').fill('alex@example.com');
+  await page.getByLabel('Full name').fill('Alex Martin');
+  await page.getByLabel('Street address', { exact: true }).fill('12 Station Road');
+  await page.getByLabel('City', { exact: true }).fill('Leeds');
+  await page.getByLabel('ZIP / Postal code', { exact: true }).fill('LS1 4DY');
+  await page.getByRole('button', { name: /Country/ }).click();
   await page.getByRole('option', { name: 'United Kingdom' }).click();
-  await page.locator('#card-name').fill('Alex Martin');
-  await page.locator('#card-number').fill('4242 4242 4242 4242');
-  await page.locator('#card-expiry').fill('12 / 30');
-  await page.locator('#card-cvc').fill('123');
-  await page.locator('#terms').check();
-  await page.locator('#place-order').click();
-  // The order number is the one value that changes on purpose: mask it.
+  await page.getByLabel('Name on card').fill('Alex Martin');
+  await page.getByLabel('Card number').fill('4242 4242 4242 4242');
+  await page.getByLabel(/Expiry date/).fill('12 / 30');
+  await page.getByLabel(/Security code/).fill('123');
+  await page.getByLabel('I accept the terms of sale').check();
+  await page.getByRole('button', { name: 'Place order' }).click();
+  await expect(page.getByRole('heading', { name: 'Thank you, Alex!' })).toBeVisible();
+  // The order number is the one value that changes on purpose, and it has no role or label: mask it by id.
   await expect(page).toHaveScreenshot('confirmation.png', { fullPage: true, mask: [page.locator('#order-number')] });
 });

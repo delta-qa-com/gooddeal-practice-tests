@@ -1,7 +1,8 @@
 """The four journeys of the GoodDeal store with Delta-QA Vision: a picture of the page at each step, two sizes, one verdict.
 
 Each journey walks the store as a shopper would and asserts what the shopper sees; once the page shows it,
-`vision.check` sends the page to Delta-QA. They run only when DELTAQA_API_KEY is set; without it they are skipped.
+`vision.check` sends the page to Delta-QA. Elements are found as a shopper or a screen reader finds them: by
+role and accessible name, or by label. Only the order and ticket numbers, which have neither, are found by id. They run only when DELTAQA_API_KEY is set; without it they are skipped.
 """
 import os
 import re
@@ -24,16 +25,17 @@ DECLINED_CARD = "4000 0000 0000 0002"
 
 
 def choose_size_m(page: Page, quantity: int):
-    page.locator("#sizes label", has_text=re.compile(r"^M$")).click()
+    page.get_by_role("radio", name="M", exact=True).check()
     page.get_by_label("Quantity", exact=True).fill(str(quantity))
 
 
 def add_tracksuit_to_cart(page: Page):
     """Puts one Delta Tech Fleece Tracksuit, size M, in the cart, from its product page."""
     page.goto("product?id=tech-fleece-tracksuit")
+    expect(page.get_by_role("heading", level=1)).to_have_text("Delta Tech Fleece Tracksuit")
     choose_size_m(page, 1)
     page.get_by_role("button", name="Add to Cart").click()
-    expect(page.locator("#added")).to_contain_text("Added 1 × Delta Tech Fleece Tracksuit")
+    expect(page.get_by_role("status")).to_contain_text("Added 1 × Delta Tech Fleece Tracksuit")
 
 
 def fill_checkout(page: Page, card_number: str):
@@ -78,38 +80,38 @@ def test_order_a_tracksuit(page):
         search = page.get_by_role("searchbox", name="Search products")
         search.fill("tracksuit")
         search.press("Enter")
-        expect(page.locator("#search-status")).to_have_text("2 results for “tracksuit”.")
+        expect(page.get_by_role("status")).to_have_text("2 results for “tracksuit”.")
         vision.check("Search results")
 
         page.get_by_role("link", name=re.compile("Delta Tech Fleece Tracksuit")).click()
         expect(page.get_by_role("heading", level=1)).to_have_text("Delta Tech Fleece Tracksuit")
         page.get_by_role("button", name="Add to Cart").click()  # no size chosen yet
-        expect(page.locator("#size-error")).to_have_text("Please select a size.")
+        expect(page.get_by_text("Please select a size.")).to_be_visible()
         vision.check("Product, size missing")
 
         choose_size_m(page, 2)
         page.get_by_role("button", name="Add to Cart").click()
-        expect(page.locator("#added")).to_contain_text("Added 2 × Delta Tech Fleece Tracksuit (Black, M) to your cart.")
+        expect(page.get_by_role("status")).to_contain_text("Added 2 × Delta Tech Fleece Tracksuit (Black, M) to your cart.")
         vision.check("Product, added to the cart")
 
         page.get_by_role("link", name="View your cart").click()
         page.get_by_label("Promo code").fill("DEMO10")
         page.get_by_role("button", name="Apply").click()
-        expect(page.locator("#promo-message")).to_have_text("DEMO10 applied: 10% off your products.")
-        expect(page.locator("#cart-total")).to_have_text("$324.00")
+        expect(page.get_by_role("status")).to_have_text("DEMO10 applied: 10% off your products.")
+        expect(page.get_by_text("$324.00", exact=True)).to_be_visible()  # the total, 10% off
         vision.check("Cart with the promo code")
 
         page.get_by_role("link", name="Proceed to checkout").click()
         page.get_by_role("button", name=re.compile("Place order")).click()  # nothing filled in
-        expect(page.locator("#error-summary")).to_contain_text("Please check 11 fields")
+        expect(page.get_by_role("alert")).to_contain_text("Please check 11 fields")
         vision.check("Checkout, every error shown")
 
         fill_checkout(page, ACCEPTED_CARD)
-        expect(page.locator("#place-order")).to_have_text("Place order — $324.00")
+        expect(page.get_by_role("button", name=re.compile("Place order"))).to_have_text("Place order — $324.00")
         vision.check("Checkout, filled in")
 
         page.get_by_role("button", name=re.compile("Place order")).click()
-        expect(page.locator("#order-title")).to_have_text("Thank you, Alex!")
+        expect(page.get_by_role("heading", level=1)).to_have_text("Thank you, Alex!")
         # The order number changes with every order, on purpose: its shape is checked, and Vision leaves it out.
         expect(page.locator("#order-number")).to_have_text(re.compile(r"^GD-\d{5}$"))
         vision.check("Order confirmed", CheckSettings(ignore=["#order-number"]))
@@ -122,7 +124,7 @@ def test_a_declined_card_keeps_the_shopper_on_the_checkout(page):
         page.goto("checkout")
         fill_checkout(page, DECLINED_CARD)
         page.get_by_role("button", name=re.compile("Place order")).click()
-        expect(page.locator("#payment-declined")).to_contain_text("Your card was declined. Nothing was charged")
+        expect(page.get_by_role("alert")).to_contain_text("Your card was declined. Nothing was charged")
         expect(page).to_have_url(re.compile(r"/checkout$"))
         vision.check("Card declined")
 
@@ -135,7 +137,7 @@ def test_send_a_message_from_the_contact_form(page):
         vision.check("Contact form")
 
         page.get_by_role("button", name="Send message").click()  # nothing filled in
-        expect(page.locator("#error-summary")).to_contain_text("Please check 4 fields")
+        expect(page.get_by_role("alert")).to_contain_text("Please check 4 fields")
         vision.check("Contact form, every error shown")
 
         page.get_by_label("Your name").fill("Alex Martin")
@@ -143,7 +145,7 @@ def test_send_a_message_from_the_contact_form(page):
         page.get_by_label("A return").check()
         page.get_by_label("Message", exact=True).fill("I would like to return my tracksuit: the size is too small.")
         page.get_by_role("button", name="Send message").click()
-        expect(page.locator("#contact-sent")).to_contain_text("Thank you, Alex")
+        expect(page.get_by_role("status")).to_contain_text("Thank you, Alex")
         # The ticket number changes with every message, on purpose: its shape is checked, and Vision leaves it out.
         expect(page.locator("#ticket-number")).to_have_text(re.compile(r"^GD-T-\d{4}$"))
         vision.check("Message sent", CheckSettings(ignore=["#ticket-number"]))
@@ -157,7 +159,7 @@ def test_sign_in_with_the_demo_account(page):
         vision.check("Sign-in form")
 
         page.get_by_role("button", name="Sign in").click()  # nothing filled in
-        expect(page.locator("#error-summary")).to_contain_text("Please check 2 fields")
+        expect(page.get_by_role("alert")).to_contain_text("Please check 2 fields")
         vision.check("Sign-in form, every error shown")
 
         page.get_by_label("Email").fill("demo@gooddeal.test")

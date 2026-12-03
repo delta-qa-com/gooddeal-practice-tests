@@ -73,6 +73,11 @@ elsewhere.
 
 Please keep the load light: these are examples, not load tests.
 
+## Thanks
+
+To Jean-François Greffier, author of *Practical Playwright Test*, for the advice behind the Playwright
+examples: find elements by role and label, and use Playwright's JUnit integration in Java.
+
 ## About
 
 GoodDeal and these examples are made by [Delta-QA](https://delta-qa.com/en/), a no-code regression

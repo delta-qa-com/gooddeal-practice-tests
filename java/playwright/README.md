@@ -60,6 +60,26 @@ check is taken at each step named below, once the page shows what the test asser
 The order number (`#order-number`) and the ticket number (`#ticket-number`) change at every run: the
 Vision checks leave them out of the comparison.
 
+The tests use Playwright's JUnit integration: `@UsePlaywright` gives each test a `Page` in a fresh
+context, set up by [`StoreOptions.java`](src/test/java/gooddeal/StoreOptions.java). They find elements
+as a shopper or a screen reader does, by role and accessible name (`getByRole`) or by label
+(`getByLabel`). Only the order and ticket numbers, which have neither, are found by id.
+
+### With a suite that starts Playwright itself
+
+Vision takes the `Page` of any Playwright test, wherever it comes from. In a suite that creates Playwright
+and its browser by hand, open the Vision test on that page:
+
+```java
+try (Playwright playwright = Playwright.create()) {
+    Page page = playwright.chromium().launch().newPage();
+    try (VisionTest vision = PlaywrightVision.open(page, settings)) {
+        page.navigate("https://delta-qa.com/playground/");
+        vision.check("Home");
+    }
+}
+```
+
 Closing a Vision test waits for Delta-QA's verdict. `NEW` (a first run: the pages become the reference)
 and `PASSED` pass; a difference waiting for a person's judgment, or judged a bug, fails the test with
 the link to review it.

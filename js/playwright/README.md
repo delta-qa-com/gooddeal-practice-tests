@@ -47,6 +47,9 @@ browser, so take yours once with `npx playwright test --update-snapshots`.
 Each journey is one Vision test: at every step, once the page shows what the assertions expect, Vision
 checks it at 1280×800 and 390×844, with `#order-number` and `#ticket-number` ignored.
 
+The tests find elements as a shopper or a screen reader does, by role and accessible name (`getByRole`)
+or by label (`getByLabel`). Only the order and ticket numbers, which have neither, are found by id.
+
 ## How the Vision tests use the SDK
 
 `vision.spec.ts` imports `test` from `@delta-qa/vision/fixture`: it gives each test a `vision` fixture.

@@ -2,20 +2,27 @@ import { test, expect } from '@playwright/test';
 
 test('search narrows the product grid', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('searchbox', { name: 'Search products' }).fill('hoodie');
-  await page.getByRole('searchbox', { name: 'Search products' }).press('Enter');
-  await expect(page.locator('#product-grid a').first()).toBeVisible();
-  for (const name of await page.locator('#product-grid h2, #product-grid h3').allTextContents()) {
-    expect(name.toLowerCase()).toContain('hoodie');
-  }
+  const search = page.getByRole('searchbox', { name: 'Search products' });
+  await search.fill('hoodie');
+  await search.press('Enter');
+  // The status says how many products match; the grid shows exactly those, fewer than the 14 of the shop.
+  const status = page.getByRole('status');
+  await expect(status).toHaveText(/^\d+ results? for “hoodie”\.$/);
+  const found = Number((await status.textContent())!.match(/\d+/)![0]);
+  expect(found).toBeLessThan(14);
+  // The product grid is the section named by the listing title; each product is an item of its list.
+  const products = page.getByRole('region', { name: /Streetwear & Tracksuits/ }).getByRole('listitem');
+  await expect(products).toHaveCount(found);
+  await expect(products.first()).toContainText(/hoodie/i);
 });
 
 test('a size is required before adding to the cart', async ({ page }) => {
   await page.goto('product?id=tech-fleece-tracksuit');
-  await page.locator('#add-to-cart').click();
-  await expect(page.locator('#size-error')).toBeVisible();
+  const addToCart = page.getByRole('button', { name: 'Add to Cart' });
+  await addToCart.click();
+  await expect(page.getByText('Please select a size.')).toBeVisible();
 
   await page.getByRole('radio', { name: 'M', exact: true }).check();
-  await page.locator('#add-to-cart').click();
-  await expect(page.locator('#added')).toContainText('Delta Tech Fleece Tracksuit');
+  await addToCart.click();
+  await expect(page.getByRole('status')).toContainText('Delta Tech Fleece Tracksuit');
 });

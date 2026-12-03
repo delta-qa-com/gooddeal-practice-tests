@@ -9,7 +9,9 @@ namespace GoodDeal;
 /// <summary>
 /// The four journeys of a shopper through GoodDeal, with what the shopper should see at each step and a
 /// Delta-QA Vision check of the page once it shows it. Closing the Vision test waits for Delta-QA's verdict
-/// and fails the test when a difference awaits a judgment.
+/// and fails the test when a difference awaits a judgment. Elements are found as a shopper or a screen reader
+/// finds them: by role and accessible name, or by label. Only the order and ticket numbers, which have neither,
+/// are found by id.
 /// </summary>
 public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, IAsyncDisposable
 {
@@ -28,45 +30,46 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
     {
         PlaywrightVisionTest vision = await OpenVisionAsync("order-tracksuit", "Order a tracksuit");
         await _page.GotoAsync("./");
-        await Expect(_page.Locator("#listing-title")).ToHaveTextAsync("Streetwear & Tracksuits (14)");
+        await Expect(_page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Streetwear & Tracksuits (14)");
         await vision.CheckAsync("Home");
 
         ILocator search = _page.GetByRole(AriaRole.Searchbox, new() { Name = "Search products" });
         await search.FillAsync("tracksuit");
         await search.PressAsync("Enter");
-        await Expect(_page.Locator("#search-status")).ToContainTextAsync("for “tracksuit”");
+        await Expect(_page.GetByRole(AriaRole.Status)).ToContainTextAsync("for “tracksuit”");
         await vision.CheckAsync("Search results");
 
         await _page.GetByRole(AriaRole.Link, new() { NameRegex = new Regex("Delta Tech Fleece Tracksuit") }).ClickAsync();
+        // The product page is drawn by its script: wait for the product before using its buttons.
+        await Expect(_page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Delta Tech Fleece Tracksuit");
         await AddToCart.ClickAsync(); // no size chosen yet
-        await Expect(_page.Locator("#size-error")).ToHaveTextAsync("Please select a size.");
+        await Expect(_page.GetByText("Please select a size.")).ToBeVisibleAsync();
         await vision.CheckAsync("Product, size missing");
 
         await ChooseSize("M");
         await _page.GetByLabel("Quantity", new() { Exact = true }).FillAsync("2");
         await AddToCart.ClickAsync();
-        await Expect(_page.Locator("#added")).ToContainTextAsync("Added 2 × Delta Tech Fleece Tracksuit");
+        await Expect(_page.GetByRole(AriaRole.Status)).ToContainTextAsync("Added 2 × Delta Tech Fleece Tracksuit");
         await vision.CheckAsync("Product, added to the cart");
 
         await _page.GetByRole(AriaRole.Link, new() { Name = "View your cart" }).ClickAsync();
         await _page.GetByLabel("Promo code").FillAsync("DEMO10");
         await _page.GetByRole(AriaRole.Button, new() { Name = "Apply" }).ClickAsync();
-        await Expect(_page.Locator("#promo-message")).ToContainTextAsync("DEMO10 applied");
-        await Expect(_page.Locator("#cart-discount-row")).ToBeVisibleAsync();
+        await Expect(_page.GetByRole(AriaRole.Status)).ToContainTextAsync("DEMO10 applied");
+        await Expect(_page.GetByText("Discount (DEMO10)")).ToBeVisibleAsync();
         await vision.CheckAsync("Cart with the promo code");
 
         await _page.GetByRole(AriaRole.Link, new() { Name = "Proceed to checkout" }).ClickAsync();
         await PlaceOrder.ClickAsync(); // nothing filled in
-        await Expect(_page.Locator("#error-summary")).ToBeVisibleAsync();
-        await Expect(_page.Locator("#error-list li")).Not.ToHaveCountAsync(0);
+        await ExpectErrorsListed();
         await vision.CheckAsync("Checkout, every error shown");
 
         await FillCheckout("4242 4242 4242 4242");
-        await Expect(_page.Locator("#error-summary")).ToBeHiddenAsync();
+        await Expect(_page.GetByRole(AriaRole.Alert)).ToBeHiddenAsync();
         await vision.CheckAsync("Checkout, filled in");
 
         await PlaceOrder.ClickAsync();
-        await Expect(_page.Locator("#order")).ToBeVisibleAsync();
+        await Expect(_page.GetByRole(AriaRole.Heading, new() { Name = "Thank you, Alex!" })).ToBeVisibleAsync();
         // The order number changes with every order: check its shape, and leave it out of the comparison.
         await Expect(_page.Locator("#order-number")).ToHaveTextAsync(new Regex(@"^GD-\d{5}$"));
         await vision.CheckAsync("Order confirmed", new CheckSettings { Ignore = ["#order-number"] });
@@ -82,7 +85,7 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
         await _page.GotoAsync("checkout");
         await FillCheckout("4000 0000 0000 0002");
         await PlaceOrder.ClickAsync();
-        await Expect(_page.Locator("#payment-declined")).ToContainTextAsync("Your card was declined.");
+        await Expect(_page.GetByRole(AriaRole.Alert)).ToContainTextAsync("Your card was declined.");
         await vision.CheckAsync("Card declined");
         // At the end of the test, never in a finally: a failed verdict fails the test.
         await vision.CloseAsync();
@@ -93,12 +96,11 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
     {
         PlaywrightVisionTest vision = await OpenVisionAsync("contact-form", "Contact form");
         await _page.GotoAsync("contact");
-        await Expect(_page.Locator("#contact-form")).ToBeVisibleAsync();
+        await Expect(_page.GetByRole(AriaRole.Heading, new() { Name = "Send us a message" })).ToBeVisibleAsync();
         await vision.CheckAsync("Contact form");
 
         await SendMessage.ClickAsync(); // nothing filled in
-        await Expect(_page.Locator("#error-summary")).ToBeVisibleAsync();
-        await Expect(_page.Locator("#error-list li")).Not.ToHaveCountAsync(0);
+        await ExpectErrorsListed();
         await vision.CheckAsync("Contact form, every error shown");
 
         await _page.GetByLabel("Your name").FillAsync("Alex Martin");
@@ -106,8 +108,9 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
         await _page.GetByLabel("A return").CheckAsync();
         await _page.GetByLabel("Message", new() { Exact = true }).FillAsync("I would like to return my tracksuit: the size is too small.");
         await SendMessage.ClickAsync();
-        await Expect(_page.Locator("#contact-sent")).ToBeVisibleAsync();
-        await Expect(_page.Locator("#sent-topic")).ToHaveTextAsync("A return");
+        await Expect(_page.GetByRole(AriaRole.Status)).ToContainTextAsync("your message is ticket");
+        // The details of the message: "Topic" is the first term of the list, its value the first definition.
+        await Expect(_page.GetByRole(AriaRole.Definition).First).ToHaveTextAsync("A return");
         // The ticket number changes with every message: check its shape, and leave it out of the comparison.
         await Expect(_page.Locator("#ticket-number")).ToHaveTextAsync(new Regex(@"^GD-T-\d{4}$"));
         await vision.CheckAsync("Message sent", new CheckSettings { Ignore = ["#ticket-number"] });
@@ -120,12 +123,11 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
     {
         PlaywrightVisionTest vision = await OpenVisionAsync("sign-in", "Sign in");
         await _page.GotoAsync("login");
-        await Expect(_page.Locator("#login-form")).ToBeVisibleAsync();
+        await Expect(_page.GetByRole(AriaRole.Heading, new() { Name = "Sign in", Level = 1 })).ToBeVisibleAsync();
         await vision.CheckAsync("Sign-in form");
 
         await SignInButton.ClickAsync(); // nothing filled in
-        await Expect(_page.Locator("#error-summary")).ToBeVisibleAsync();
-        await Expect(_page.Locator("#error-list li")).Not.ToHaveCountAsync(0);
+        await ExpectErrorsListed();
         await vision.CheckAsync("Sign-in form, every error shown");
 
         await _page.GetByLabel("Email").FillAsync("demo@gooddeal.test");
@@ -133,7 +135,7 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
         await SignInButton.ClickAsync();
         // Signed in, the store goes back to its home page and names the account in its header.
         await Expect(_page.GetByRole(AriaRole.Link, new() { Name = "Account, signed in as demo@gooddeal.test" })).ToBeVisibleAsync();
-        await Expect(_page.Locator("#product-grid")).ToBeVisibleAsync();
+        await Expect(_page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Streetwear & Tracksuits (14)");
         await vision.CheckAsync("Home, signed in");
         // At the end of the test, never in a finally: a failed verdict fails the test.
         await vision.CloseAsync();
@@ -151,9 +153,10 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
     private async Task AddTracksuitToCart()
     {
         await _page.GotoAsync("product?id=tech-fleece-tracksuit");
+        await Expect(_page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Delta Tech Fleece Tracksuit");
         await ChooseSize("M");
         await AddToCart.ClickAsync();
-        await Expect(_page.Locator("#added")).ToBeVisibleAsync();
+        await Expect(_page.GetByRole(AriaRole.Status)).ToContainTextAsync("Added");
     }
 
     /// <summary>Fills the checkout with a made-up address and the given test card.</summary>
@@ -174,8 +177,16 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
         await _page.GetByLabel("I accept the terms of sale").CheckAsync();
     }
 
+    /// <summary>The error summary of an empty form: an alert that lists at least one error.</summary>
+    private async Task ExpectErrorsListed()
+    {
+        ILocator summary = _page.GetByRole(AriaRole.Alert);
+        await Expect(summary).ToBeVisibleAsync();
+        await Expect(summary.GetByRole(AriaRole.Listitem)).Not.ToHaveCountAsync(0);
+    }
+
     private Task ChooseSize(string size) =>
-        _page.Locator("#sizes label", new() { HasTextRegex = new Regex($"^{size}$") }).ClickAsync();
+        _page.GetByRole(AriaRole.Radio, new() { Name = size, Exact = true }).CheckAsync();
 
     private ILocator AddToCart => _page.GetByRole(AriaRole.Button, new() { Name = "Add to Cart" });
 
