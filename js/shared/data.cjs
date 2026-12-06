@@ -52,6 +52,15 @@ const journeys = {
   declined: { id: "declined-card", name: "Declined card" },
   contact: { id: "contact-form", name: "Contact form" },
   signIn: { id: "sign-in", name: "Sign in" },
+  // The order journey in the other languages of the store (js/playwright/tests/vision.order.<lang>.spec.ts):
+  // a Vision test of its own in each language, so that no language shares the references of another.
+  orderFr: { id: "order-tracksuit-fr", name: "Commander un survêtement" },
+  orderEs: { id: "order-tracksuit-es", name: "Pedir un chándal" },
+  orderPt: { id: "order-tracksuit-pt", name: "Comprar um agasalho" },
+  orderRu: { id: "order-tracksuit-ru", name: "Заказать спортивный костюм" },
+  orderAr: { id: "order-tracksuit-ar", name: "طلب بدلة رياضية" },
+  orderZh: { id: "order-tracksuit-zh", name: "订购运动套装" },
+  orderDe: { id: "order-tracksuit-de", name: "Einen Trainingsanzug bestellen" },
 };
 
 /** The two values that change on every visit, on purpose: the Vision checks ignore them. */

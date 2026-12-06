@@ -1,0 +1,13 @@
+{
+  // Type-checks the tests: `npm run typecheck`. Playwright compiles them on its own; this only checks them.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "allowJs": true,
+    "skipLibCheck": true
+  },
+  "include": ["playwright.config.ts", "vision-notice.ts", "tests/**/*.ts"]
+}

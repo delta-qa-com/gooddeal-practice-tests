@@ -1,0 +1,35 @@
+# Checks the Playwright tests of js/playwright: each translated order test speaks the language of its store,
+# with the texts the store publishes today; the tests compile; the Vision tests load and are skipped
+# (no API key here). Every day too, to see a translation of the store that changes.
+name: Check languages
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: js/playwright
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: js/playwright/package.json
+      - run: npm install --no-audit --no-fund
+      - name: Each translated test uses the texts of its language
+        run: npm run check:languages
+      - name: Type-check
+        run: npm run typecheck
+      - name: Vision tests, skipped without DELTAQA_API_KEY
+        run: npm run test:vision

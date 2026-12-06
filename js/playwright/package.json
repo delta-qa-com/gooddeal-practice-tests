@@ -6,10 +6,14 @@
   "license": "MIT",
   "scripts": {
     "test": "playwright test",
-    "test:vision": "playwright test --grep @vision"
+    "test:vision": "playwright test --grep @vision",
+    "typecheck": "tsc",
+    "check:languages": "node scripts/check-languages.mjs"
   },
   "devDependencies": {
     "@delta-qa/vision": "latest",
-    "@playwright/test": "^1.65.0"
+    "@playwright/test": "^1.65.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
   }
 }

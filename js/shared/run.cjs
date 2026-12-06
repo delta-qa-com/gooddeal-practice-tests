@@ -42,6 +42,21 @@ const skipReason =
  * the current branch (none when the commit is detached), and no base branch.
  */
 function readRun() {
+  const run = readCiRun();
+  // The SDK files every Vision test under a branch: a detached commit or the build of a tag has none of
+  // its own, so DELTAQA_BRANCH gives the branch it is built for.
+  const branch = run.branch ?? variable("DELTAQA_BRANCH");
+  if (!branch) {
+    throw new Error(
+      "No branch: Delta-QA files every Vision test under a branch. On a detached commit or the build of a tag, " +
+        "set DELTAQA_BRANCH to the branch it is built for.",
+    );
+  }
+  return { ...run, branch };
+}
+
+/** The run as the CI or git gives it, `branch` included even when there is none (`null`). */
+function readCiRun() {
   if (variable("GITHUB_ACTIONS")) {
     const commit = variable("GITHUB_SHA");
     if (!commit) throw new Error("GITHUB_SHA is not set: GitHub Actions gives it to every job.");

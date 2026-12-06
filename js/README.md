@@ -42,6 +42,7 @@ checks ignore them. Account creation is not covered: it sends a real e-mail.
 | `PLAYGROUND_URL` | The store under test; `https://delta-qa.com/playground/` when not set |
 | `DELTAQA_API_KEY` | An API key of your Delta-QA workspace (`dqa_…`); a free [Delta-QA](https://delta-qa.com) account gives one. Without it, the Vision tests are skipped and say so |
 | `DELTAQA_SERVER_URL` | Your Delta-QA server, when it is not the SaaS (`https://api.delta-qa.com`) |
+| `DELTAQA_BRANCH` | The branch a detached commit or a tag is built for: Delta-QA files every Vision test under a branch, and these runs have none of their own |
 | `HEADED=1` | Shows the browser (all folders but Playwright and Cypress, which have their own `--headed`) |
 
 Delta-QA files every Vision test under the commit tested, its tag and its branches. `shared/run.cjs`

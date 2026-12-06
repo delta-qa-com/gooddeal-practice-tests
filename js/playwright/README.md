@@ -43,6 +43,12 @@ browser, so take yours once with `npx playwright test --update-snapshots`.
 | `checkout.spec.ts` | checkout | an accepted card, a declined card, an empty form |
 | `account.spec.ts` | sign-in | the demo account signs in; a wrong password is refused |
 | `visual.spec.ts` | screenshots | the shop and the order confirmation against Playwright baselines, the order number masked |
+| `vision.order.<lang>.spec.ts` | the order journey in `fr`, `es`, `pt`, `ru`, `ar`, `zh` and `de` | the same steps and assertions as the English order test, in the store of that language (`/playground/<lang>/`), with its labels and step names in that language and a Vision test of its own |
+
+`npm run check:languages` checks that each translated test speaks its language: no English text left
+(but the product, `DEMO10`, the test card and the demo account), every label and expected text found
+in the published translations of the store, and the same steps as in English. GitHub Actions runs it on
+every push and pull request, and every day, with `npm run typecheck` and the skipped Vision tests.
 
 Each journey is one Vision test: at every step, once the page shows what the assertions expect, Vision
 checks it at 1280×800 and 390×844, with `#order-number` and `#ticket-number` ignored.
