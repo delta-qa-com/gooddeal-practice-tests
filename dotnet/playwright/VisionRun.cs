@@ -19,11 +19,10 @@ public static class VisionRun
     /// <summary>Each demo has tests of its own in Delta-QA: the demo is in the id and the name of each test.</summary>
     private const string Demo = "dotnet-playwright";
 
-    public static VisionSettings Settings(string id, string name) => new($"{Demo}/{id}", $"{name} ({Demo})", Commit())
+    public static VisionSettings Settings(string id, string name) => new($"{Demo}/{id}", $"{name} ({Demo})", Commit(), Branch())
     {
         App = "GoodDeal playground",
         Tag = Tag(),
-        Branch = Branch(),
         BaseBranch = BaseBranch(),
         // Each page is taken twice: on a laptop screen and on a phone.
         Sizes = [new Size(1280, 800), new Size(390, 844)],
@@ -50,7 +49,17 @@ public static class VisionRun
         return GitOrNull("describe", "--tags", "--exact-match", "HEAD");
     }
 
-    private static string? Branch()
+    /// <summary>
+    /// The branch tested. Delta-QA files every Vision test under a branch: a detached commit or the build of a tag has
+    /// none of its own, so DELTAQA_BRANCH gives the branch it is built for.
+    /// </summary>
+    private static string Branch() =>
+        RunBranch() ?? OrNull(Env("DELTAQA_BRANCH")) ?? throw new InvalidOperationException(
+            "No branch: Delta-QA files every Vision test under a branch. On a detached commit or the build of a tag, "
+            + "set DELTAQA_BRANCH to the branch it is built for.");
+
+    /// <summary>The branch of the run as the CI or git gives it; null when there is none.</summary>
+    private static string? RunBranch()
     {
         if (IsGitHub)
         {

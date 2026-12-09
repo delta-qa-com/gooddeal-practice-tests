@@ -33,7 +33,7 @@ final class VisionRun {
     private static final String DEMO = "java-playwright";
 
     static VisionSettings settings(String id, String name) {
-        return new VisionSettings(DEMO + "/" + id, name + " (" + DEMO + ")", "GoodDeal playground", commit(), tag(), branch(), baseBranch(), SIZES, true);
+        return new VisionSettings(DEMO + "/" + id, name + " (" + DEMO + ")", "GoodDeal playground", commit(), tag(), branch(), baseBranch(), SIZES);
     }
 
     private static String commit() {
