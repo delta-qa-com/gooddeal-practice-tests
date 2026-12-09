@@ -42,6 +42,7 @@ purpose. They run only when `DELTAQA_API_KEY` is set; without it they are skippe
 | [Sign in](https://delta-qa.com/playground/login) | demo account, wrong password |
 | [Join Us](https://delta-qa.com/playground/register) | sign-up form, field checks, password rules |
 | [Contact us](https://delta-qa.com/playground/contact) | form validation, character counter, ticket number |
+| [Deals](https://delta-qa.com/playground/deals) | late content, loading on scroll, animations, a pop-up over the page, a button enabled after a delay, a message that disappears, a very slow answer, an error on the first try |
 
 ### Test data
 
@@ -54,9 +55,16 @@ purpose. They run only when `DELTAQA_API_KEY` is set; without it they are skippe
 
 ### Why it suits automated tests
 
-- **Every page is identical on every visit**: no random content, no date, no animation, no sticky
-  element, no ads, no cookie banner, no third-party resource. A screenshot comparison stays green
-  until the page really changes.
+- **Every page of the shop ends identical on every visit**: no random content, no date, no
+  animation, no sticky element, no ads, no cookie banner, no third-party resource. A screenshot
+  comparison stays green until the page really changes.
+- **Some answers take a fixed time, on purpose**, to practise waiting: search 1 s, add to cart 1 s,
+  promo code 1 s, payment 2 s, sign-in 1.5 s, contact form 1 s. While the page waits, a note says
+  so; once the answer has come, the page is the same as it would be without the wait. The tests
+  here wait for what they check, never for a fixed time.
+- **The [Deals](https://delta-qa.com/playground/deals) page is the exception, on purpose**: content
+  that arrives late, animations, a pop-up over the page… Each effect is labelled with what it lets
+  you practise.
 - **Two values change on purpose**, to practise ignoring a dynamic zone: the order number
   (`#order-number`) and the contact ticket number (`#ticket-number`).
 - **The cart lives in the browser tab** (`sessionStorage`): each test starts with an empty cart.
