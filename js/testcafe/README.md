@@ -47,12 +47,16 @@ checks it at 1280×800 and 390×844, with `#order-number` and `#ticket-number` i
 ```js
 import { open } from "@delta-qa/vision/testcafe";
 
-const vision = (t.ctx.vision = await open(t, visionSettings("order"))); // id, name, app, commit, tag, branch, baseBranch, sizes
+const vision = await open(t, visionSettings("order")); // id, name, app, commit, tag, branch, baseBranch, sizes
 await vision.check("Home");
 await vision.check("Order confirmed", { ignore: ["#order-number"] });
-// in the fixture's afterEach:
-await t.ctx.vision?.close(); // waits for Delta-QA's verdict: a difference that awaits a judgment fails the test
 ```
+
+Each check is sent to Delta-QA as the journey goes, and the test does not wait for Delta-QA's result. Once every test has
+run, `npx @delta-qa/vision wait --commit <sha>` reads it (Node.js 22 or later): it fails when a difference awaits a
+judgment or was judged a bug (`UNRESOLVED`, `REJECTED`), or when Delta-QA could not compare (`FAILED`), and prints the
+link to review each check. `<sha>` is the commit the tests sent: `git rev-parse HEAD` on your machine, the pipeline's
+commit in CI.
 
 `visionSettings` (in `../shared/run.cjs`) reads the commit, the tag and the branches in GitHub Actions or
 GitLab CI, and elsewhere from git. Chrome starts at screen density 1, the only one Vision takes.

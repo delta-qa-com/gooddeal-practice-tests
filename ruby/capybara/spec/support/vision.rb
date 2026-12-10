@@ -10,8 +10,9 @@ module GoodDealVision
            false
          end
 
-  # Opens the Vision test of one journey on `target` (what the test drives), runs the block, then closes it:
-  # a verdict UNRESOLVED, REJECTED or FAILED raises DeltaQa::Vision::TestFailedError, and fails the test.
+  # Opens the Vision test of one journey on `target` (what the test drives) and runs the block. Each check is sent
+  # to Delta-QA as the test goes: nothing closes the Vision test, and the test does not wait for Delta-QA's result.
+  # `npx @delta-qa/vision wait --commit <sha>` reads it once every test has run.
   def self.open(target, id, name, &block)
     # Required here: without a key, the SDK need not be installed.
     require "delta_qa/vision"

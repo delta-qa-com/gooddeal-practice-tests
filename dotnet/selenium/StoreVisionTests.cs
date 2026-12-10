@@ -8,8 +8,9 @@ namespace GoodDeal;
 
 /// <summary>
 /// The four journeys of a shopper through GoodDeal, with what the shopper should see at each step and a
-/// Delta-QA Vision check of the page once it shows it. Closing the Vision test waits for Delta-QA's verdict
-/// and fails the test when a difference awaits a judgment.
+/// Delta-QA Vision check of the page once it shows it. Each check is sent to Delta-QA as the test goes:
+/// nothing closes the Vision test, and the test does not wait for Delta-QA's result.
+/// <c>npx @delta-qa/vision wait --commit &lt;sha&gt;</c> reads it once every test has run.
 /// </summary>
 public sealed class StoreVisionTests : IDisposable
 {
@@ -64,8 +65,6 @@ public sealed class StoreVisionTests : IDisposable
         // The order number changes with every order: check its shape, and leave it out of the comparison.
         Assert.Matches(new Regex(@"^GD-\d{5}$"), _driver.FindElement(By.Id("order-number")).Text);
         vision.Check("Order confirmed", new CheckSettings { Ignore = ["#order-number"] });
-        // At the end of the test, never in a finally: a failed verdict fails the test.
-        vision.Close();
     }
 
     [Fact(DisplayName = "a declined card keeps the shopper on the checkout")]
@@ -78,8 +77,6 @@ public sealed class StoreVisionTests : IDisposable
         Click(By.Id("place-order"));
         Assert.StartsWith("Your card was declined.", Visible(By.Id("payment-declined")).Text);
         vision.Check("Card declined");
-        // At the end of the test, never in a finally: a failed verdict fails the test.
-        vision.Close();
     }
 
     [Fact(DisplayName = "send a message from the contact form")]
@@ -105,8 +102,6 @@ public sealed class StoreVisionTests : IDisposable
         // The ticket number changes with every message: check its shape, and leave it out of the comparison.
         Assert.Matches(new Regex(@"^GD-T-\d{4}$"), _driver.FindElement(By.Id("ticket-number")).Text);
         vision.Check("Message sent", new CheckSettings { Ignore = ["#ticket-number"] });
-        // At the end of the test, never in a finally: a failed verdict fails the test.
-        vision.Close();
     }
 
     [Fact(DisplayName = "sign in with the demo account")]
@@ -129,8 +124,6 @@ public sealed class StoreVisionTests : IDisposable
         _wait.Until(d => d.FindElement(By.CssSelector("[data-account-link]")).GetAttribute("aria-label") == "Account, signed in as demo@gooddeal.test");
         Visible(By.Id("product-grid"));
         vision.Check("Home, signed in");
-        // At the end of the test, never in a finally: a failed verdict fails the test.
-        vision.Close();
     }
 
     /// <summary>Starts Chrome and opens the Vision test of a journey; skipped without a Delta-QA API key.</summary>

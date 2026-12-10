@@ -1,4 +1,4 @@
-"""The four journeys of the GoodDeal store with Delta-QA Vision: a picture of the page at each step, two sizes, one verdict.
+"""The four journeys of the GoodDeal store with Delta-QA Vision: a picture of the page at each step, two sizes.
 
 Each journey walks the store as a shopper would and asserts what the shopper sees; once the page shows it,
 `vision.check` sends the page to Delta-QA. They run only when DELTAQA_API_KEY is set; without it they are skipped.
@@ -87,7 +87,8 @@ def place_order(driver):
 
 
 def open_vision(driver, test_id, name):
-    """Opens the Vision test of a journey. The `with` block closes it: a verdict UNRESOLVED, REJECTED or FAILED raises, and fails the test."""
+    """Opens the Vision test of a journey. Each check is sent to Delta-QA as the test goes: nothing closes the Vision test, and the test
+    does not wait for Delta-QA's result. `npx @delta-qa/vision wait --commit <sha>` reads it once every test has run."""
     settings = VisionSettings(
         # Each demo has tests of its own in Delta-QA: the demo is in the id and the name of each test.
         id=f"python-selenium/{test_id}",
@@ -102,105 +103,105 @@ def open_vision(driver, test_id, name):
 
 def test_order_a_tracksuit(driver, url):
     """From the search to the confirmation: size M × 2, the promo code DEMO10, the accepted card."""
-    with open_vision(driver, "order-tracksuit", "Order a tracksuit") as vision:
-        driver.get(url())
-        assert text_of(driver, "listing-title", "(14)") == "Streetwear & Tracksuits (14)"
-        vision.check("Home")
+    vision = open_vision(driver, "order-tracksuit", "Order a tracksuit")
+    driver.get(url())
+    assert text_of(driver, "listing-title", "(14)") == "Streetwear & Tracksuits (14)"
+    vision.check("Home")
 
-        search = driver.find_element(By.ID, "search")
-        search.send_keys("tracksuit\n")
-        assert text_of(driver, "search-status", "result") == "2 results for “tracksuit”."
-        vision.check("Search results")
+    search = driver.find_element(By.ID, "search")
+    search.send_keys("tracksuit\n")
+    assert text_of(driver, "search-status", "result") == "2 results for “tracksuit”."
+    vision.check("Search results")
 
-        driver.find_element(By.PARTIAL_LINK_TEXT, "Delta Tech Fleece Tracksuit").click()
-        text_of(driver, "product-name", "Delta Tech Fleece Tracksuit")
-        driver.find_element(By.ID, "add-to-cart").click()  # no size chosen yet
-        assert visible(driver, "size-error").text == "Please select a size."
-        vision.check("Product, size missing")
+    driver.find_element(By.PARTIAL_LINK_TEXT, "Delta Tech Fleece Tracksuit").click()
+    text_of(driver, "product-name", "Delta Tech Fleece Tracksuit")
+    driver.find_element(By.ID, "add-to-cart").click()  # no size chosen yet
+    assert visible(driver, "size-error").text == "Please select a size."
+    vision.check("Product, size missing")
 
-        choose_size_m_twice(driver)
-        driver.find_element(By.ID, "add-to-cart").click()
-        assert "Added 2 × Delta Tech Fleece Tracksuit (Black, M) to your cart." in visible(driver, "added").text
-        vision.check("Product, added to the cart")
+    choose_size_m_twice(driver)
+    driver.find_element(By.ID, "add-to-cart").click()
+    assert "Added 2 × Delta Tech Fleece Tracksuit (Black, M) to your cart." in visible(driver, "added").text
+    vision.check("Product, added to the cart")
 
-        driver.find_element(By.LINK_TEXT, "View your cart").click()
-        visible(driver, "promo").send_keys("DEMO10")
-        driver.find_element(By.CSS_SELECTOR, '#promo-form button[type="submit"]').click()
-        assert text_of(driver, "promo-message", "DEMO10") == "DEMO10 applied: 10% off your products."
-        assert driver.find_element(By.ID, "cart-total").text == "$324.00"
-        vision.check("Cart with the promo code")
+    driver.find_element(By.LINK_TEXT, "View your cart").click()
+    visible(driver, "promo").send_keys("DEMO10")
+    driver.find_element(By.CSS_SELECTOR, '#promo-form button[type="submit"]').click()
+    assert text_of(driver, "promo-message", "DEMO10") == "DEMO10 applied: 10% off your products."
+    assert driver.find_element(By.ID, "cart-total").text == "$324.00"
+    vision.check("Cart with the promo code")
 
-        driver.find_element(By.LINK_TEXT, "Proceed to checkout").click()
-        place_order(driver)  # nothing filled in
-        assert visible(driver, "error-summary").text.startswith("Please check 11 fields")
-        vision.check("Checkout, every error shown")
+    driver.find_element(By.LINK_TEXT, "Proceed to checkout").click()
+    place_order(driver)  # nothing filled in
+    assert visible(driver, "error-summary").text.startswith("Please check 11 fields")
+    vision.check("Checkout, every error shown")
 
-        fill_checkout(driver, ACCEPTED_CARD)
-        assert driver.find_element(By.ID, "place-order").text == "Place order — $324.00"
-        vision.check("Checkout, filled in")
+    fill_checkout(driver, ACCEPTED_CARD)
+    assert driver.find_element(By.ID, "place-order").text == "Place order — $324.00"
+    vision.check("Checkout, filled in")
 
-        place_order(driver)
-        visible(driver, "order")
-        assert driver.find_element(By.ID, "order-title").text == "Thank you, Alex!"
-        # The order number changes with every order, on purpose: its shape is checked, and Vision leaves it out.
-        assert re.fullmatch(r"GD-\d{5}", driver.find_element(By.ID, "order-number").text)
-        vision.check("Order confirmed", CheckSettings(ignore=["#order-number"]))
+    place_order(driver)
+    visible(driver, "order")
+    assert driver.find_element(By.ID, "order-title").text == "Thank you, Alex!"
+    # The order number changes with every order, on purpose: its shape is checked, and Vision leaves it out.
+    assert re.fullmatch(r"GD-\d{5}", driver.find_element(By.ID, "order-number").text)
+    vision.check("Order confirmed", CheckSettings(ignore=["#order-number"]))
 
 
 def test_a_declined_card_keeps_the_shopper_on_the_checkout(driver, url):
     """A declined card keeps the shopper on the checkout."""
-    with open_vision(driver, "declined-card", "Declined card") as vision:
-        add_tracksuit_to_cart(driver, url)
-        driver.get(url("checkout"))
-        visible(driver, "email")
-        fill_checkout(driver, DECLINED_CARD)
-        place_order(driver)
-        assert visible(driver, "payment-declined").text.startswith("Your card was declined. Nothing was charged")
-        assert driver.current_url.split("?")[0].endswith("/checkout")
-        vision.check("Card declined")
+    vision = open_vision(driver, "declined-card", "Declined card")
+    add_tracksuit_to_cart(driver, url)
+    driver.get(url("checkout"))
+    visible(driver, "email")
+    fill_checkout(driver, DECLINED_CARD)
+    place_order(driver)
+    assert visible(driver, "payment-declined").text.startswith("Your card was declined. Nothing was charged")
+    assert driver.current_url.split("?")[0].endswith("/checkout")
+    vision.check("Card declined")
 
 
 def test_send_a_message_from_the_contact_form(driver, url):
     """Sends a message from the contact form."""
-    with open_vision(driver, "contact-form", "Contact form") as vision:
-        driver.get(url("contact"))
-        visible(driver, "contact-form")
-        vision.check("Contact form")
+    vision = open_vision(driver, "contact-form", "Contact form")
+    driver.get(url("contact"))
+    visible(driver, "contact-form")
+    vision.check("Contact form")
 
-        send = driver.find_element(By.CSS_SELECTOR, '#contact-form button[type="submit"]')
-        click_into_view(driver, send)  # nothing filled in
-        assert visible(driver, "error-summary").text.startswith("Please check 4 fields")
-        vision.check("Contact form, every error shown")
+    send = driver.find_element(By.CSS_SELECTOR, '#contact-form button[type="submit"]')
+    click_into_view(driver, send)  # nothing filled in
+    assert visible(driver, "error-summary").text.startswith("Please check 4 fields")
+    vision.check("Contact form, every error shown")
 
-        driver.find_element(By.ID, "contact-name").send_keys("Alex Martin")
-        driver.find_element(By.ID, "contact-email").send_keys("shopper@example.com")
-        click_into_view(driver, driver.find_element(By.CSS_SELECTOR, 'input[name="topic"][value="A return"]'))
-        driver.find_element(By.ID, "contact-message").send_keys("I would like to return my tracksuit: the size is too small.")
-        click_into_view(driver, send)
-        visible(driver, "contact-sent")
-        assert driver.find_element(By.ID, "sent-name").text == "Alex"
-        # The ticket number changes with every message, on purpose: its shape is checked, and Vision leaves it out.
-        assert re.fullmatch(r"GD-T-\d{4}", driver.find_element(By.ID, "ticket-number").text)
-        vision.check("Message sent", CheckSettings(ignore=["#ticket-number"]))
+    driver.find_element(By.ID, "contact-name").send_keys("Alex Martin")
+    driver.find_element(By.ID, "contact-email").send_keys("shopper@example.com")
+    click_into_view(driver, driver.find_element(By.CSS_SELECTOR, 'input[name="topic"][value="A return"]'))
+    driver.find_element(By.ID, "contact-message").send_keys("I would like to return my tracksuit: the size is too small.")
+    click_into_view(driver, send)
+    visible(driver, "contact-sent")
+    assert driver.find_element(By.ID, "sent-name").text == "Alex"
+    # The ticket number changes with every message, on purpose: its shape is checked, and Vision leaves it out.
+    assert re.fullmatch(r"GD-T-\d{4}", driver.find_element(By.ID, "ticket-number").text)
+    vision.check("Message sent", CheckSettings(ignore=["#ticket-number"]))
 
 
 def test_sign_in_with_the_demo_account(driver, url):
     """Signs in with the demo account."""
-    with open_vision(driver, "sign-in", "Sign in") as vision:
-        driver.get(url("login"))
-        visible(driver, "login-form")
-        vision.check("Sign-in form")
+    vision = open_vision(driver, "sign-in", "Sign in")
+    driver.get(url("login"))
+    visible(driver, "login-form")
+    vision.check("Sign-in form")
 
-        submit = driver.find_element(By.CSS_SELECTOR, '#login-form button[type="submit"]')
-        submit.click()  # nothing filled in
-        assert visible(driver, "error-summary").text.startswith("Please check 2 fields")
-        vision.check("Sign-in form, every error shown")
+    submit = driver.find_element(By.CSS_SELECTOR, '#login-form button[type="submit"]')
+    submit.click()  # nothing filled in
+    assert visible(driver, "error-summary").text.startswith("Please check 2 fields")
+    vision.check("Sign-in form, every error shown")
 
-        driver.find_element(By.ID, "login-email").send_keys("demo@gooddeal.test")
-        driver.find_element(By.ID, "login-password").send_keys("Demo1234")
-        submit.click()
-        # Signed in, the store goes back to its home page and names the account in its header.
-        account = (By.CSS_SELECTOR, "[data-account-link]")
-        wait(driver).until(EC.text_to_be_present_in_element(account, "demo@gooddeal.test"))
-        assert text_of(driver, "listing-title", "(14)") == "Streetwear & Tracksuits (14)"
-        vision.check("Home, signed in")
+    driver.find_element(By.ID, "login-email").send_keys("demo@gooddeal.test")
+    driver.find_element(By.ID, "login-password").send_keys("Demo1234")
+    submit.click()
+    # Signed in, the store goes back to its home page and names the account in its header.
+    account = (By.CSS_SELECTOR, "[data-account-link]")
+    wait(driver).until(EC.text_to_be_present_in_element(account, "demo@gooddeal.test"))
+    assert text_of(driver, "listing-title", "(14)") == "Streetwear & Tracksuits (14)"
+    vision.check("Home, signed in")

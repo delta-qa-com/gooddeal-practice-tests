@@ -62,9 +62,12 @@ import '@delta-qa/vision/cypress';
 cy.visionOpen(Cypress.expose('visionSettings').order);
 cy.visionCheck('Home');
 cy.visionCheck('Order confirmed', { ignore: ['#order-number'] });
-cy.visionClose(); // waits for Delta-QA's verdict: a difference that awaits a judgment fails the test
 ```
 
-A journey that fails before `cy.visionClose()` has its Vision test closed after it.
+Each check is sent to Delta-QA as the journey goes, and the test does not wait for Delta-QA's result. Once every test has
+run, `npx @delta-qa/vision wait --commit <sha>` reads it (Node.js 22 or later): it fails when a difference awaits a
+judgment or was judged a bug (`UNRESOLVED`, `REJECTED`), or when Delta-QA could not compare (`FAILED`), and prints the
+link to review each check. `<sha>` is the commit the tests sent: `git rev-parse HEAD` on your machine, the pipeline's
+commit in CI.
 
 See the [SDK README](https://github.com/delta-qa-com/delta-qa-vision/tree/main/js) for every setting.

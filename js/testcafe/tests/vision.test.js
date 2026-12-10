@@ -1,8 +1,10 @@
 /*
  * The four journeys of the store with Delta-QA Vision: each test opens a Vision test on its page (`t`),
  * plays the journey, and sends the page to Delta-QA at each step with `check`, once the page shows what
- * the assertions expect. `afterEach` closes the Vision test: `close()` waits for Delta-QA's verdict and
- * throws when a difference awaits a judgment, which fails the test.
+ * the assertions expect.
+ *
+ * Each check is sent to Delta-QA as the test goes: nothing closes the Vision test, and the test does not
+ * wait for Delta-QA's result. `npx @delta-qa/vision wait --commit <sha>` reads it once every test has run.
  *
  * Skipped without DELTAQA_API_KEY.
  */
@@ -49,14 +51,11 @@ async function fillCheckout(t, cardNumber) {
 
 const visionFixture = visionEnabled ? fixture : fixture.skip;
 
-visionFixture(visionEnabled ? "GoodDeal journeys with Vision" : `GoodDeal journeys with Vision — ${skipReason}`).afterEach(async (t) => {
-  await t.ctx.vision?.close(); // throws when Delta-QA decides UNRESOLVED, REJECTED or FAILED
-});
+visionFixture(visionEnabled ? "GoodDeal journeys with Vision" : `GoodDeal journeys with Vision — ${skipReason}`);
 
-/** Opens the Vision test of the journey on the page of `t`; the fixture closes it after the test. */
+/** Opens the Vision test of the journey on the page of `t`. */
 async function openVision(t, journey) {
-  t.ctx.vision = await open(t, visionSettings(journey));
-  return t.ctx.vision;
+  return open(t, visionSettings(journey));
 }
 
 test("order a tracksuit, from the search to the confirmation", async (t) => {

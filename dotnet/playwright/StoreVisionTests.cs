@@ -8,10 +8,11 @@ namespace GoodDeal;
 
 /// <summary>
 /// The four journeys of a shopper through GoodDeal, with what the shopper should see at each step and a
-/// Delta-QA Vision check of the page once it shows it. Closing the Vision test waits for Delta-QA's verdict
-/// and fails the test when a difference awaits a judgment. Elements are found as a shopper or a screen reader
-/// finds them: by role and accessible name, or by label. Only the order and ticket numbers, which have neither,
-/// are found by id.
+/// Delta-QA Vision check of the page once it shows it. Each check is sent to Delta-QA as the test goes:
+/// nothing closes the Vision test, and the test does not wait for Delta-QA's result.
+/// <c>npx @delta-qa/vision wait --commit &lt;sha&gt;</c> reads it once every test has run. Elements are found
+/// as a shopper or a screen reader finds them: by role and accessible name, or by label. Only the order and
+/// ticket numbers, which have neither, are found by id.
 /// </summary>
 public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, IAsyncDisposable
 {
@@ -73,8 +74,6 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
         // The order number changes with every order: check its shape, and leave it out of the comparison.
         await Expect(_page.Locator("#order-number")).ToHaveTextAsync(new Regex(@"^GD-\d{5}$"));
         await vision.CheckAsync("Order confirmed", new CheckSettings { Ignore = ["#order-number"] });
-        // At the end of the test, never in a finally: a failed verdict fails the test.
-        await vision.CloseAsync();
     }
 
     [Fact(DisplayName = "a declined card keeps the shopper on the checkout")]
@@ -87,8 +86,6 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
         await PlaceOrder.ClickAsync();
         await Expect(_page.GetByRole(AriaRole.Alert)).ToContainTextAsync("Your card was declined.");
         await vision.CheckAsync("Card declined");
-        // At the end of the test, never in a finally: a failed verdict fails the test.
-        await vision.CloseAsync();
     }
 
     [Fact(DisplayName = "send a message from the contact form")]
@@ -114,8 +111,6 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
         // The ticket number changes with every message: check its shape, and leave it out of the comparison.
         await Expect(_page.Locator("#ticket-number")).ToHaveTextAsync(new Regex(@"^GD-T-\d{4}$"));
         await vision.CheckAsync("Message sent", new CheckSettings { Ignore = ["#ticket-number"] });
-        // At the end of the test, never in a finally: a failed verdict fails the test.
-        await vision.CloseAsync();
     }
 
     [Fact(DisplayName = "sign in with the demo account")]
@@ -137,8 +132,6 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
         await Expect(_page.GetByRole(AriaRole.Link, new() { Name = "Account, signed in as demo@gooddeal.test" })).ToBeVisibleAsync();
         await Expect(_page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Streetwear & Tracksuits (14)");
         await vision.CheckAsync("Home, signed in");
-        // At the end of the test, never in a finally: a failed verdict fails the test.
-        await vision.CloseAsync();
     }
 
     /// <summary>Opens a page and the Vision test of a journey on it; skipped without a Delta-QA API key.</summary>

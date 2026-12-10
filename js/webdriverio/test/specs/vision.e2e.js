@@ -1,8 +1,10 @@
 /**
  * The four journeys of the store with Delta-QA Vision: each test opens a Vision test on the browser,
  * plays the journey, sends the page to Delta-QA at each step with `check`, once the page shows what the
- * assertions expect, and closes the Vision test at its end: `close()` waits for Delta-QA's verdict and
- * throws when a difference awaits a judgment, which fails the test.
+ * assertions expect.
+ *
+ * Each check is sent to Delta-QA as the test goes: nothing closes the Vision test, and the test does not
+ * wait for Delta-QA's result. `npx @delta-qa/vision wait --commit <sha>` reads it once every test has run.
  *
  * Skipped without DELTAQA_API_KEY.
  */
@@ -50,15 +52,8 @@ suite(visionEnabled ? "GoodDeal journeys with Vision" : `GoodDeal journeys with 
   let vision;
 
   afterEach(async () => {
-    // A journey that failed before its end left its Vision test open: it is closed here.
-    const left = vision !== undefined && !vision.closed ? vision : undefined;
-    vision = undefined;
-    try {
-      await left?.close();
-    } finally {
-      // A new browser session for each test, so that no test sees the cart or the account of another one.
-      await browser.reloadSession();
-    }
+    // A new browser session for each test, so that no test sees the cart or the account of another one.
+    await browser.reloadSession();
   });
 
   it("order a tracksuit, from the search to the confirmation", async () => {
@@ -103,7 +98,6 @@ suite(visionEnabled ? "GoodDeal journeys with Vision" : `GoodDeal journeys with 
     // The order number changes with every order, on purpose: check its shape, and leave it out of the comparison.
     await expect($(changing.orderNumber)).toHaveText(/^GD-\d{5}$/);
     await vision.check("Order confirmed", { ignore: [changing.orderNumber] });
-    await vision.close(); // throws when Delta-QA decides UNRESOLVED, REJECTED or FAILED
   });
 
   it("a declined card keeps the shopper on the checkout", async () => {
@@ -116,7 +110,6 @@ suite(visionEnabled ? "GoodDeal journeys with Vision" : `GoodDeal journeys with 
     await expect($("#payment-declined")).toHaveText(expect.stringContaining("Your card was declined"));
     await expect(browser).toHaveUrl(expect.stringContaining("checkout"));
     await vision.check("Card declined");
-    await vision.close(); // throws when Delta-QA decides UNRESOLVED, REJECTED or FAILED
   });
 
   it("send a message from the contact form", async () => {
@@ -138,7 +131,6 @@ suite(visionEnabled ? "GoodDeal journeys with Vision" : `GoodDeal journeys with 
     // The ticket number changes with every message, on purpose: check its shape, and leave it out of the comparison.
     await expect($(changing.ticketNumber)).toHaveText(/^GD-T-\d+$/);
     await vision.check("Message sent", { ignore: [changing.ticketNumber] });
-    await vision.close(); // throws when Delta-QA decides UNRESOLVED, REJECTED or FAILED
   });
 
   it("sign in with the demo account", async () => {
@@ -159,6 +151,5 @@ suite(visionEnabled ? "GoodDeal journeys with Vision" : `GoodDeal journeys with 
     await expect($("[data-account-link]")).toHaveText(account.email);
     await expect($$("#product-grid a")).toBeElementsArrayOfSize({ gte: 1 });
     await vision.check("Home, signed in");
-    await vision.close(); // throws when Delta-QA decides UNRESOLVED, REJECTED or FAILED
   });
 });

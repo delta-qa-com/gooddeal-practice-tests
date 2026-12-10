@@ -1,8 +1,10 @@
 /**
  * The four journeys of the store with Delta-QA Vision: each test opens a Vision test, plays the
  * journey, and sends the page to Delta-QA at each step with `check`, once the page shows what the
- * assertions expect. The fixture of `@delta-qa/vision/fixture` closes the Vision test after the
- * Playwright test and fails it when Delta-QA finds a difference that awaits a judgment.
+ * assertions expect.
+ *
+ * Each check is sent to Delta-QA as the test goes: nothing closes the Vision test, and the test does not
+ * wait for Delta-QA's result. `npx @delta-qa/vision wait --commit <sha>` reads it once every test has run.
  *
  * Elements are found as a shopper or a screen reader finds them: by role and accessible name, or by
  * label. Only the order and ticket numbers, which have neither, are found by id.

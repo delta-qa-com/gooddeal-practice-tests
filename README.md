@@ -31,6 +31,9 @@ purpose. They run only when `DELTAQA_API_KEY` is set; without it they are skippe
 [Delta-QA](https://delta-qa.com) account gives you an API key. A few older example tests, in
 `js/playwright`, `js/cypress` and `python/selenium`, need no key.
 
+Each check is sent to Delta-QA as the test goes, and no test waits for Delta-QA's result: once every test
+has run, `npx @delta-qa/vision wait --commit <sha>` reads it (Node.js 22 or later).
+
 ## The store
 
 | Page | What to practise |

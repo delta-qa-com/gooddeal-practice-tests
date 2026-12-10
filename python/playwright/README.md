@@ -46,8 +46,11 @@ Four journeys through the store, each one a Vision test.
 `test_journeys_vision.py` opens a Vision test on the browser for each journey, and calls `check` at each step
 once the page shows what the test asserts. Each page is taken at 1280×800 and 390×844. The order number
 (`#order-number`) and the ticket number (`#ticket-number`) change on every run, on purpose: their checks
-ignore them. The Vision test closes at the end of the journey, and a verdict `UNRESOLVED`, `REJECTED` or
-`FAILED` fails the test.
+ignore them. Each check is sent to Delta-QA as the journey goes, and the test does not wait for Delta-QA's
+result. Once every test has run, `npx @delta-qa/vision wait --commit <sha>` reads it (Node.js 22 or later): it
+fails when a difference awaits a judgment or was judged a bug (`UNRESOLVED`, `REJECTED`), or when Delta-QA could
+not compare (`FAILED`), and prints the link to review each check. `<sha>` is the commit the tests sent:
+`git rev-parse HEAD` on your machine, the pipeline's commit in CI.
 
 ## Files
 

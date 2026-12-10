@@ -47,13 +47,17 @@ import { open } from "@delta-qa/vision/webdriverio";
 vision = await open(browser, visionSettings("order")); // id, name, app, commit, tag, branch, baseBranch, sizes
 await vision.check("Home");
 await vision.check("Order confirmed", { ignore: ["#order-number"] });
-await vision.close(); // waits for Delta-QA's verdict: a difference that awaits a judgment fails the test
 ```
 
-The test closes its Vision test at its end, and `afterEach` closes one that a failed step left open: in
-Mocha, a failing `afterEach` would skip the tests after it. Vision takes the page in a classic WebDriver
-session, so `wdio.conf.js` gives the browser `'wdio:enforceWebDriverClassic': true`, and screen density 1,
-the only one Vision takes. `visionSettings` (in `../shared/run.cjs`) reads the commit, the tag and the
-branches in GitHub Actions or GitLab CI, and elsewhere from git.
+Each check is sent to Delta-QA as the journey goes, and the test does not wait for Delta-QA's result. Once every test has
+run, `npx @delta-qa/vision wait --commit <sha>` reads it (Node.js 22 or later): it fails when a difference awaits a
+judgment or was judged a bug (`UNRESOLVED`, `REJECTED`), or when Delta-QA could not compare (`FAILED`), and prints the
+link to review each check. `<sha>` is the commit the tests sent: `git rev-parse HEAD` on your machine, the pipeline's
+commit in CI.
+
+Vision takes the page in a classic WebDriver session, so `wdio.conf.js` gives the browser
+`'wdio:enforceWebDriverClassic': true`, and screen density 1, the only one Vision takes. `visionSettings` (in
+`../shared/run.cjs`) reads the commit, the tag and the branches in GitHub Actions or GitLab CI, and elsewhere
+from git.
 
 See the [SDK README](https://github.com/delta-qa-com/delta-qa-vision/tree/main/js) for every setting.

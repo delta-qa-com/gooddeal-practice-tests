@@ -3,7 +3,8 @@
 Tests of [GoodDeal](https://delta-qa.com/playground/), the demo store made to practise test automation, in PHP. Every folder runs the
 same four journeys — order a tracksuit, a declined card, the contact form, sign in — each one a Vision test: its
 assertions say what the shopper sees, and [Delta-QA Vision](https://github.com/delta-qa-com/delta-qa-vision/tree/main/php) compares each step with the
-reference of the test at two sizes and gives a verdict. Without `DELTAQA_API_KEY` the Vision tests are skipped; a free
+reference of the test at two sizes; `npx @delta-qa/vision wait` gives the result once the tests have run.
+Without `DELTAQA_API_KEY` the Vision tests are skipped; a free
 [Delta-QA](https://delta-qa.com) account gives you an API key.
 
 | Folder | Tools |

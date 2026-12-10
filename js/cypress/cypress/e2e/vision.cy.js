@@ -1,9 +1,10 @@
 /*
  * The four journeys of the store with Delta-QA Vision: each test opens a Vision test with cy.visionOpen,
  * plays the journey, sends the page to Delta-QA at each step with cy.visionCheck, once the page shows what
- * the assertions expect, and closes the Vision test with cy.visionClose: it waits for Delta-QA's verdict and
- * fails the test when a difference awaits a judgment. A journey that fails before its end has its Vision
- * test closed after it.
+ * the assertions expect.
+ *
+ * Each check is sent to Delta-QA as the test goes: nothing closes the Vision test, and the test does not
+ * wait for Delta-QA's result. `npx @delta-qa/vision wait --commit <sha>` reads it once every test has run.
  *
  * Skipped without DELTAQA_API_KEY. Chrome only: run with --browser chrome.
  */
@@ -43,11 +44,10 @@ const visionEnabled = Cypress.expose('visionEnabled');
 const suite = visionEnabled ? describe : describe.skip;
 
 suite(visionEnabled ? 'GoodDeal journeys with Vision' : `GoodDeal journeys with Vision — ${Cypress.expose('visionSkipReason')}`, () => {
-  /** Opens the Vision test of the journey before it, closes it after its last check. */
+  /** Opens the Vision test of the journey before it. */
   const withVision = (journey, play) => () => {
     cy.visionOpen(Cypress.expose('visionSettings')[journey]);
     play();
-    cy.visionClose();
   };
 
   it('orders a tracksuit, from the search to the confirmation', withVision('order', () => {

@@ -66,8 +66,13 @@ await order.check('Home');
 await order.check('Order confirmed', { ignore: [page.locator('#order-number')] });
 ```
 
-The fixture closes the Vision test after the Playwright test and waits for Delta-QA's verdict: a
-difference that awaits a judgment fails the test. `visionSettings` (in `../shared/run.cjs`) reads the
-commit, the tag and the branches in GitHub Actions or GitLab CI, and elsewhere from git.
+Each check is sent to Delta-QA as the journey goes, and the test does not wait for Delta-QA's result. Once every test has
+run, `npx @delta-qa/vision wait --commit <sha>` reads it (Node.js 22 or later): it fails when a difference awaits a
+judgment or was judged a bug (`UNRESOLVED`, `REJECTED`), or when Delta-QA could not compare (`FAILED`), and prints the
+link to review each check. `<sha>` is the commit the tests sent: `git rev-parse HEAD` on your machine, the pipeline's
+commit in CI.
+
+`visionSettings` (in `../shared/run.cjs`) reads the commit, the tag and the branches in GitHub Actions or
+GitLab CI, and elsewhere from git.
 
 See the [SDK README](https://github.com/delta-qa-com/delta-qa-vision/tree/main/js) for every setting.

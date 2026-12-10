@@ -23,6 +23,6 @@ export const config = {
   waitforTimeout: 10_000,
   framework: "mocha",
   reporters: ["spec"],
-  // A Vision test waits for Delta-QA's verdict when it closes, inside the time of its test.
+  // The time of a test, Vision checks included: each one is sent to Delta-QA before the test goes on.
   mochaOpts: { ui: "bdd", timeout: 5 * 60_000 },
 };

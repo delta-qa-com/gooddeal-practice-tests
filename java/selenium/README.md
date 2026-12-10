@@ -4,7 +4,7 @@ End-to-end tests of **[GoodDeal](https://delta-qa.com/playground/)**, the demo s
 WebDriver, JUnit 5 and Google Chrome. Each of the four journeys is one Vision test (`StoreVisionTest`):
 each step asserts what the shopper sees, then sends the page to
 [Delta-QA Vision](https://github.com/delta-qa-com/delta-qa-vision/tree/main/java), which compares it with
-the reference of the test and gives its verdict.
+the reference of the test; `npx @delta-qa/vision wait` gives the result once the tests have run.
 
 ## Prerequisites
 
@@ -59,9 +59,11 @@ check is taken at each step named below, once the page shows what the test asser
 The order number (`#order-number`) and the ticket number (`#ticket-number`) change at every run: the
 Vision checks leave them out of the comparison.
 
-Closing a Vision test waits for Delta-QA's verdict. `NEW` (a first run: the pages become the reference)
-and `PASSED` pass; a difference waiting for a person's judgment, or judged a bug, fails the test with
-the link to review it.
+Each check is sent to Delta-QA as the journey goes, and the test does not wait for Delta-QA's result.
+Once every test has run, `npx @delta-qa/vision wait --commit <sha>` reads it (Node.js 22 or later): it
+fails when a difference awaits a judgment or was judged a bug (`UNRESOLVED`, `REJECTED`), or when
+Delta-QA could not compare (`FAILED`), and prints the link to review each check. `<sha>` is the commit
+the tests sent: `git rev-parse HEAD` on your machine, the pipeline's commit in CI.
 
 ## The commit, the tag and the branches
 

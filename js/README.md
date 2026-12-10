@@ -19,10 +19,9 @@ settings of a run (`run.cjs`: the store URL, the Vision guard, the commit and br
 
 Each folder plays four journeys of a shopper, each one a Vision test: it asserts what the shopper sees and,
 at each step, sends the page to [Delta-QA Vision](https://github.com/delta-qa-com/delta-qa-vision/tree/main/js).
-Delta-QA compares each page with the reference of the test and gives its verdict when the test closes: a
-difference that awaits a judgment fails the test, with a link to judge it in Delta-QA. The first run of a
-test makes its reference. Playwright and Cypress also hold older example tests that need no Delta-QA
-account.
+Delta-QA compares each page with the reference of the test, and `npx @delta-qa/vision wait` gives the result
+once the tests have run. A test without a reference yet is new: it passes, and a person poses its reference in
+Delta-QA. Playwright and Cypress also hold older example tests that need no Delta-QA account.
 
 | Journey | Pages checked by Vision |
 |---|---|

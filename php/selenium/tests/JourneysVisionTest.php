@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The four journeys of the store with Delta-QA Vision: a picture of the page at each step, two sizes, one verdict.
+ * The four journeys of the store with Delta-QA Vision: a picture of the page at each step, two sizes.
  * They run only when DELTAQA_API_KEY is set; without it they are skipped.
  */
 final class JourneysVisionTest extends TestCase
@@ -56,8 +56,8 @@ final class JourneysVisionTest extends TestCase
             // The commit, the tag and the branches.
             ...Run::read(),
         ]));
+        // Each check is sent to Delta-QA as the test goes: nothing closes the Vision test, and the test does not wait
+        // for Delta-QA's result. `npx @delta-qa/vision wait --commit <sha>` reads it once every test has run.
         (new Journeys($this->driver, Browser::baseUrl()))->$method($vision);
-        // At the end of the test, not in tearDown: a verdict UNRESOLVED, REJECTED or FAILED throws, and fails the test.
-        $vision->close();
     }
 }
