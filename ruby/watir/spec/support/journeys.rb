@@ -27,13 +27,13 @@ module Journeys
   # Size M: the radio is drawn by its label, which takes the click.
   def choose_size_m = browser.div(id: "sizes").label(visible_text: "M").click
 
-  # Puts one Delta Tech Fleece Tracksuit, size M, in the cart, from its product page.
+  # Puts one Delta Fleece Tracksuit, size M, in the cart, from its product page.
   def add_tracksuit_to_cart
-    browser.goto(url("product?id=tech-fleece-tracksuit"))
-    text_of("product-name", "Delta Tech Fleece Tracksuit")
+    browser.goto(url("product?id=fleece-tracksuit"))
+    text_of("product-name", "Delta Fleece Tracksuit")
     choose_size_m
     browser.button(id: "add-to-cart").click
-    text_of("added", "Added 1 × Delta Tech Fleece Tracksuit")
+    text_of("added", "Added 1 × Delta Fleece Tracksuit")
   end
 
   # Fills the checkout with a made-up address and the given test card.
@@ -63,8 +63,8 @@ module Journeys
     expect(text_of("search-status", "result")).to eq("2 results for “tracksuit”.")
     vision.check("Search results")
 
-    browser.link(text: /Delta Tech Fleece Tracksuit/).click
-    text_of("product-name", "Delta Tech Fleece Tracksuit")
+    browser.link(text: /Delta Fleece Tracksuit/).click
+    text_of("product-name", "Delta Fleece Tracksuit")
     browser.button(id: "add-to-cart").click # no size chosen yet
     expect(text_of("size-error")).to eq("Please select a size.")
     vision.check("Product, size missing")
@@ -73,7 +73,7 @@ module Journeys
     browser.button(aria_label: "Increase quantity").click
     expect(browser.text_field(id: "quantity").value).to eq("2")
     browser.button(id: "add-to-cart").click
-    expect(text_of("added")).to include("Added 2 × Delta Tech Fleece Tracksuit (Black, M) to your cart.")
+    expect(text_of("added")).to include("Added 2 × Delta Fleece Tracksuit (Black, M) to your cart.")
     vision.check("Product, added to the cart")
 
     browser.link(text: "View your cart").click

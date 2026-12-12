@@ -41,13 +41,13 @@ module Journeys
     element.click
   end
 
-  # Puts one Delta Tech Fleece Tracksuit, size M, in the cart, from its product page.
+  # Puts one Delta Fleece Tracksuit, size M, in the cart, from its product page.
   def add_tracksuit_to_cart
-    driver.navigate.to(url("product?id=tech-fleece-tracksuit"))
-    text_of("product-name", "Delta Tech Fleece Tracksuit")
+    driver.navigate.to(url("product?id=fleece-tracksuit"))
+    text_of("product-name", "Delta Fleece Tracksuit")
     driver.find_element(css: 'input[name="size"][value="M"]').click
     driver.find_element(id: "add-to-cart").click
-    text_of("added", "Added 1 × Delta Tech Fleece Tracksuit")
+    text_of("added", "Added 1 × Delta Fleece Tracksuit")
   end
 
   # Fills the checkout with a made-up address and the given test card.
@@ -80,8 +80,8 @@ module Journeys
     expect(text_of("search-status", "result")).to eq("2 results for “tracksuit”.")
     vision.check("Search results")
 
-    driver.find_element(partial_link_text: "Delta Tech Fleece Tracksuit").click
-    text_of("product-name", "Delta Tech Fleece Tracksuit")
+    driver.find_element(partial_link_text: "Delta Fleece Tracksuit").click
+    text_of("product-name", "Delta Fleece Tracksuit")
     driver.find_element(id: "add-to-cart").click # no size chosen yet
     expect(visible("size-error").text).to eq("Please select a size.")
     vision.check("Product, size missing")
@@ -91,7 +91,7 @@ module Journeys
     driver.find_element(css: '[aria-label="Increase quantity"]').click
     expect(driver.find_element(id: "quantity").attribute("value")).to eq("2")
     driver.find_element(id: "add-to-cart").click
-    expect(visible("added").text).to include("Added 2 × Delta Tech Fleece Tracksuit (Black, M) to your cart.")
+    expect(visible("added").text).to include("Added 2 × Delta Fleece Tracksuit (Black, M) to your cart.")
     vision.check("Product, added to the cart")
 
     driver.find_element(link_text: "View your cart").click

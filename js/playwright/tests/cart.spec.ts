@@ -8,7 +8,7 @@ async function addToCart(page: Page, productId: string, size: string) {
 }
 
 test('the promo code DEMO10 takes 10% off', async ({ page }) => {
-  await addToCart(page, 'tech-fleece-tracksuit', 'L');
+  await addToCart(page, 'fleece-tracksuit', 'L');
   await page.goto('cart');
   await page.getByLabel('Promo code').fill('DEMO10');
   await page.getByLabel('Promo code').press('Enter');
@@ -17,7 +17,7 @@ test('the promo code DEMO10 takes 10% off', async ({ page }) => {
 });
 
 test('a wrong promo code is refused', async ({ page }) => {
-  await addToCart(page, 'tech-fleece-tracksuit', 'L');
+  await addToCart(page, 'fleece-tracksuit', 'L');
   await page.goto('cart');
   await page.getByLabel('Promo code').fill('NOPE');
   await page.getByLabel('Promo code').press('Enter');

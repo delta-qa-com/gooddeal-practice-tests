@@ -37,7 +37,7 @@ Four journeys through the store, each one a Vision test.
 
 | Journey | What the shopper does, and what the test asserts | Vision checks |
 |---|---|---|
-| Order a tracksuit | Opens the shop (14 products), searches for *tracksuit* (2 results), adds the Delta Tech Fleece Tracksuit without a size (*Please select a size.*), then size M × 2, applies `DEMO10` in the cart ($324.00), places the order with nothing filled in (11 errors), fills in the checkout with the card `4242 4242 4242 4242`, and sees the order confirmed with a number like `GD-12345` | 8 |
+| Order a tracksuit | Opens the shop (14 products), searches for *tracksuit* (2 results), adds the Delta Fleece Tracksuit without a size (*Please select a size.*), then size M × 2, applies `DEMO10` in the cart ($324.00), places the order with nothing filled in (11 errors), fills in the checkout with the card `4242 4242 4242 4242`, and sees the order confirmed with a number like `GD-12345` | 8 |
 | Declined card | Puts the tracksuit in the cart and pays with `4000 0000 0000 0002`: the card is declined, and the shopper stays on the checkout | 1 |
 | Contact form | Opens the form, sends it empty (4 errors), then fills it in and sends it: the message gets a ticket number like `GD-T-1234` | 3 |
 | Sign in | Opens the sign-in form, sends it empty (2 errors), then signs in with `demo@gooddeal.test` / `Demo1234`: the store goes back to its home page and names the account in its header | 3 |

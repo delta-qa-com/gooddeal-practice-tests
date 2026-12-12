@@ -1,5 +1,5 @@
 const addTracksuit = (size = 'M') => {
-  cy.visit('product?id=tech-fleece-tracksuit');
+  cy.visit('product?id=fleece-tracksuit');
   cy.get(`input[name="size"][value="${size}"]`).check();
   cy.get('#add-to-cart').click();
   cy.get('#added').should('be.visible');
@@ -7,7 +7,7 @@ const addTracksuit = (size = 'M') => {
 
 describe('GoodDeal demo store', () => {
   it('asks for a size before adding to the cart', () => {
-    cy.visit('product?id=tech-fleece-tracksuit');
+    cy.visit('product?id=fleece-tracksuit');
     cy.get('#add-to-cart').click();
     cy.get('#size-error').should('be.visible');
   });

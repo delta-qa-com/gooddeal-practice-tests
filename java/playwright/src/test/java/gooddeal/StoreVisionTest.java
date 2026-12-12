@@ -55,9 +55,9 @@ class StoreVisionTest {
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("for “tracksuit”");
         vision.check("Search results");
 
-        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(Pattern.compile("Delta Tech Fleece Tracksuit"))).click();
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(Pattern.compile("Delta Fleece Tracksuit"))).click();
         // The product page is drawn by its script: wait for the product before using its buttons.
-        assertThat(productName()).hasText("Delta Tech Fleece Tracksuit");
+        assertThat(productName()).hasText("Delta Fleece Tracksuit");
         addToCart().click(); // no size chosen yet
         assertThat(page.getByText("Please select a size.")).isVisible();
         vision.check("Product, size missing");
@@ -65,7 +65,7 @@ class StoreVisionTest {
         chooseSize("M");
         page.getByLabel("Quantity", new Page.GetByLabelOptions().setExact(true)).fill("2");
         addToCart().click();
-        assertThat(page.getByRole(AriaRole.STATUS)).containsText("Added 2 × Delta Tech Fleece Tracksuit");
+        assertThat(page.getByRole(AriaRole.STATUS)).containsText("Added 2 × Delta Fleece Tracksuit");
         vision.check("Product, added to the cart");
 
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("View your cart")).click();
@@ -156,8 +156,8 @@ class StoreVisionTest {
 
     /** Puts the tracksuit, size M, in the cart from its product page. */
     private void addTracksuitToCart() {
-        page.navigate("product?id=tech-fleece-tracksuit");
-        assertThat(productName()).hasText("Delta Tech Fleece Tracksuit");
+        page.navigate("product?id=fleece-tracksuit");
+        assertThat(productName()).hasText("Delta Fleece Tracksuit");
         chooseSize("M");
         addToCart().click();
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("Added");

@@ -58,7 +58,7 @@ class StoreVisionTest {
         wait.until(ExpectedConditions.textToBePresentInElementLocated(By.id("search-status"), "for “tracksuit”"));
         vision.check("Search results");
 
-        click(By.partialLinkText("Delta Tech Fleece Tracksuit"));
+        click(By.partialLinkText("Delta Fleece Tracksuit"));
         click(By.id("add-to-cart")); // no size chosen yet
         assertEquals("Please select a size.", visible(By.id("size-error")).getText());
         vision.check("Product, size missing");
@@ -67,7 +67,7 @@ class StoreVisionTest {
         click(By.cssSelector("[aria-label='Increase quantity']"));
         assertEquals("2", driver.findElement(By.id("quantity")).getDomProperty("value"));
         click(By.id("add-to-cart"));
-        assertTrue(visible(By.id("added")).getText().startsWith("Added 2 × Delta Tech Fleece Tracksuit"));
+        assertTrue(visible(By.id("added")).getText().startsWith("Added 2 × Delta Fleece Tracksuit"));
         vision.check("Product, added to the cart");
 
         click(By.linkText("View your cart"));
@@ -160,7 +160,7 @@ class StoreVisionTest {
 
     /** Puts the tracksuit, size M, in the cart from its product page. */
     private void addTracksuitToCart() {
-        open("product?id=tech-fleece-tracksuit");
+        open("product?id=fleece-tracksuit");
         chooseSize("M");
         click(By.id("add-to-cart"));
         visible(By.id("added"));

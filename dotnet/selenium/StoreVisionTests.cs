@@ -31,7 +31,7 @@ public sealed class StoreVisionTests : IDisposable
         _wait.Until(d => d.FindElement(By.Id("search-status")).Text.Contains("for “tracksuit”"));
         vision.Check("Search results");
 
-        Click(By.PartialLinkText("Delta Tech Fleece Tracksuit"));
+        Click(By.PartialLinkText("Delta Fleece Tracksuit"));
         Click(By.Id("add-to-cart")); // no size chosen yet
         Assert.Equal("Please select a size.", Visible(By.Id("size-error")).Text);
         vision.Check("Product, size missing");
@@ -40,7 +40,7 @@ public sealed class StoreVisionTests : IDisposable
         Click(By.CssSelector("[aria-label='Increase quantity']"));
         Assert.Equal("2", _driver.FindElement(By.Id("quantity")).GetDomProperty("value"));
         Click(By.Id("add-to-cart"));
-        Assert.StartsWith("Added 2 × Delta Tech Fleece Tracksuit", Visible(By.Id("added")).Text);
+        Assert.StartsWith("Added 2 × Delta Fleece Tracksuit", Visible(By.Id("added")).Text);
         vision.Check("Product, added to the cart");
 
         Click(By.LinkText("View your cart"));
@@ -138,7 +138,7 @@ public sealed class StoreVisionTests : IDisposable
     /// <summary>Puts the tracksuit, size M, in the cart from its product page.</summary>
     private void AddTracksuitToCart()
     {
-        Open("product?id=tech-fleece-tracksuit");
+        Open("product?id=fleece-tracksuit");
         ChooseSize("M");
         Click(By.Id("add-to-cart"));
         Visible(By.Id("added"));

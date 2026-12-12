@@ -27,13 +27,13 @@ module Journeys
     page.get_by_label("Quantity", exact: true).fill(quantity.to_s)
   end
 
-  # Puts one Delta Tech Fleece Tracksuit, size M, in the cart, from its product page.
+  # Puts one Delta Fleece Tracksuit, size M, in the cart, from its product page.
   def add_tracksuit_to_cart
-    page.goto("product?id=tech-fleece-tracksuit")
-    expect(heading).to have_text("Delta Tech Fleece Tracksuit")
+    page.goto("product?id=fleece-tracksuit")
+    expect(heading).to have_text("Delta Fleece Tracksuit")
     choose_size_m(1)
     page.get_by_role("button", name: "Add to Cart").click
-    expect(page.get_by_role("status")).to contain_text("Added 1 × Delta Tech Fleece Tracksuit")
+    expect(page.get_by_role("status")).to contain_text("Added 1 × Delta Fleece Tracksuit")
   end
 
   # Fills the checkout with a made-up address and the given test card.
@@ -68,15 +68,15 @@ module Journeys
     expect(page.get_by_role("status")).to have_text("2 results for “tracksuit”.")
     vision.check("Search results")
 
-    page.get_by_role("link", name: /Delta Tech Fleece Tracksuit/).click
-    expect(heading).to have_text("Delta Tech Fleece Tracksuit")
+    page.get_by_role("link", name: /Delta Fleece Tracksuit/).click
+    expect(heading).to have_text("Delta Fleece Tracksuit")
     page.get_by_role("button", name: "Add to Cart").click # no size chosen yet
     expect(page.get_by_text("Please select a size.")).to be_visible
     vision.check("Product, size missing")
 
     choose_size_m(2)
     page.get_by_role("button", name: "Add to Cart").click
-    expect(page.get_by_role("status")).to contain_text("Added 2 × Delta Tech Fleece Tracksuit (Black, M) to your cart.")
+    expect(page.get_by_role("status")).to contain_text("Added 2 × Delta Fleece Tracksuit (Black, M) to your cart.")
     vision.check("Product, added to the cart")
 
     page.get_by_role("link", name: "View your cart").click

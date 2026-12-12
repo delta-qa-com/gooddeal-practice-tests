@@ -40,9 +40,9 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
         await Expect(_page.GetByRole(AriaRole.Status)).ToContainTextAsync("for “tracksuit”");
         await vision.CheckAsync("Search results");
 
-        await _page.GetByRole(AriaRole.Link, new() { NameRegex = new Regex("Delta Tech Fleece Tracksuit") }).ClickAsync();
+        await _page.GetByRole(AriaRole.Link, new() { NameRegex = new Regex("Delta Fleece Tracksuit") }).ClickAsync();
         // The product page is drawn by its script: wait for the product before using its buttons.
-        await Expect(_page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Delta Tech Fleece Tracksuit");
+        await Expect(_page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Delta Fleece Tracksuit");
         await AddToCart.ClickAsync(); // no size chosen yet
         await Expect(_page.GetByText("Please select a size.")).ToBeVisibleAsync();
         await vision.CheckAsync("Product, size missing");
@@ -50,7 +50,7 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
         await ChooseSize("M");
         await _page.GetByLabel("Quantity", new() { Exact = true }).FillAsync("2");
         await AddToCart.ClickAsync();
-        await Expect(_page.GetByRole(AriaRole.Status)).ToContainTextAsync("Added 2 × Delta Tech Fleece Tracksuit");
+        await Expect(_page.GetByRole(AriaRole.Status)).ToContainTextAsync("Added 2 × Delta Fleece Tracksuit");
         await vision.CheckAsync("Product, added to the cart");
 
         await _page.GetByRole(AriaRole.Link, new() { Name = "View your cart" }).ClickAsync();
@@ -145,8 +145,8 @@ public sealed class StoreVisionTests(Browser browser) : IClassFixture<Browser>, 
     /// <summary>Puts the tracksuit, size M, in the cart from its product page.</summary>
     private async Task AddTracksuitToCart()
     {
-        await _page.GotoAsync("product?id=tech-fleece-tracksuit");
-        await Expect(_page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Delta Tech Fleece Tracksuit");
+        await _page.GotoAsync("product?id=fleece-tracksuit");
+        await Expect(_page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Delta Fleece Tracksuit");
         await ChooseSize("M");
         await AddToCart.ClickAsync();
         await Expect(_page.GetByRole(AriaRole.Status)).ToContainTextAsync("Added");

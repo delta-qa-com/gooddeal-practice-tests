@@ -60,14 +60,14 @@ final class Journeys
         $element->click();
     }
 
-    /** Puts one Delta Tech Fleece Tracksuit, size M, in the cart, from its product page. */
+    /** Puts one Delta Fleece Tracksuit, size M, in the cart, from its product page. */
     private function addTracksuitToCart(): void
     {
-        $this->driver->get($this->baseUrl . 'product?id=tech-fleece-tracksuit');
-        $this->textOf('product-name', 'Delta Tech Fleece Tracksuit');
+        $this->driver->get($this->baseUrl . 'product?id=fleece-tracksuit');
+        $this->textOf('product-name', 'Delta Fleece Tracksuit');
         $this->find(WebDriverBy::cssSelector('input[name="size"][value="M"]'))->click();
         $this->find(WebDriverBy::id('add-to-cart'))->click();
-        $this->textOf('added', 'Added 1 × Delta Tech Fleece Tracksuit');
+        $this->textOf('added', 'Added 1 × Delta Fleece Tracksuit');
     }
 
     /** Fills the checkout with a made-up address and the given test card. */
@@ -106,8 +106,8 @@ final class Journeys
         Assert::assertSame('2 results for “tracksuit”.', $this->textOf('search-status', 'result'));
         $vision->check('Search results');
 
-        $this->find(WebDriverBy::partialLinkText('Delta Tech Fleece Tracksuit'))->click();
-        $this->textOf('product-name', 'Delta Tech Fleece Tracksuit');
+        $this->find(WebDriverBy::partialLinkText('Delta Fleece Tracksuit'))->click();
+        $this->textOf('product-name', 'Delta Fleece Tracksuit');
         $this->find(WebDriverBy::id('add-to-cart'))->click(); // no size chosen yet
         Assert::assertSame('Please select a size.', $this->visible('size-error')->getText());
         $vision->check('Product, size missing');
@@ -117,7 +117,7 @@ final class Journeys
         $this->find(WebDriverBy::cssSelector('[aria-label="Increase quantity"]'))->click();
         Assert::assertSame('2', $this->find(WebDriverBy::id('quantity'))->getAttribute('value'));
         $this->find(WebDriverBy::id('add-to-cart'))->click();
-        Assert::assertStringContainsString('Added 2 × Delta Tech Fleece Tracksuit (Black, M) to your cart.', $this->visible('added')->getText());
+        Assert::assertStringContainsString('Added 2 × Delta Fleece Tracksuit (Black, M) to your cart.', $this->visible('added')->getText());
         $vision->check('Product, added to the cart');
 
         $this->find(WebDriverBy::linkText('View your cart'))->click();

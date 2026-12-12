@@ -30,12 +30,12 @@ def choose_size_m(page: Page, quantity: int):
 
 
 def add_tracksuit_to_cart(page: Page):
-    """Puts one Delta Tech Fleece Tracksuit, size M, in the cart, from its product page."""
-    page.goto("product?id=tech-fleece-tracksuit")
-    expect(page.get_by_role("heading", level=1)).to_have_text("Delta Tech Fleece Tracksuit")
+    """Puts one Delta Fleece Tracksuit, size M, in the cart, from its product page."""
+    page.goto("product?id=fleece-tracksuit")
+    expect(page.get_by_role("heading", level=1)).to_have_text("Delta Fleece Tracksuit")
     choose_size_m(page, 1)
     page.get_by_role("button", name="Add to Cart").click()
-    expect(page.get_by_role("status")).to_contain_text("Added 1 × Delta Tech Fleece Tracksuit")
+    expect(page.get_by_role("status")).to_contain_text("Added 1 × Delta Fleece Tracksuit")
 
 
 def fill_checkout(page: Page, card_number: str):
@@ -84,15 +84,15 @@ def test_order_a_tracksuit(page):
     expect(page.get_by_role("status")).to_have_text("2 results for “tracksuit”.")
     vision.check("Search results")
 
-    page.get_by_role("link", name=re.compile("Delta Tech Fleece Tracksuit")).click()
-    expect(page.get_by_role("heading", level=1)).to_have_text("Delta Tech Fleece Tracksuit")
+    page.get_by_role("link", name=re.compile("Delta Fleece Tracksuit")).click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Delta Fleece Tracksuit")
     page.get_by_role("button", name="Add to Cart").click()  # no size chosen yet
     expect(page.get_by_text("Please select a size.")).to_be_visible()
     vision.check("Product, size missing")
 
     choose_size_m(page, 2)
     page.get_by_role("button", name="Add to Cart").click()
-    expect(page.get_by_role("status")).to_contain_text("Added 2 × Delta Tech Fleece Tracksuit (Black, M) to your cart.")
+    expect(page.get_by_role("status")).to_contain_text("Added 2 × Delta Fleece Tracksuit (Black, M) to your cart.")
     vision.check("Product, added to the cart")
 
     page.get_by_role("link", name="View your cart").click()

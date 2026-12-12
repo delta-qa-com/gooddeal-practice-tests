@@ -6,8 +6,8 @@
 
 /** The product every order journey buys. */
 const product = {
-  id: "tech-fleece-tracksuit",
-  name: "Delta Tech Fleece Tracksuit",
+  id: "fleece-tracksuit",
+  name: "Delta Fleece Tracksuit",
   search: "tracksuit",
   size: "M",
   quantity: 2,

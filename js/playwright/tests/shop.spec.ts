@@ -17,12 +17,12 @@ test('search narrows the product grid', async ({ page }) => {
 });
 
 test('a size is required before adding to the cart', async ({ page }) => {
-  await page.goto('product?id=tech-fleece-tracksuit');
+  await page.goto('product?id=fleece-tracksuit');
   const addToCart = page.getByRole('button', { name: 'Add to Cart' });
   await addToCart.click();
   await expect(page.getByText('Please select a size.')).toBeVisible();
 
   await page.getByRole('radio', { name: 'M', exact: true }).check();
   await addToCart.click();
-  await expect(page.getByRole('status')).toContainText('Delta Tech Fleece Tracksuit');
+  await expect(page.getByRole('status')).toContainText('Delta Fleece Tracksuit');
 });

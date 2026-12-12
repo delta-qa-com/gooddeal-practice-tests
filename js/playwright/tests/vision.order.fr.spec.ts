@@ -63,7 +63,7 @@ test.describe('Vision', { tag: '@vision' }, () => {
     await expect(page.getByText(`Remise (${promoCode})`)).toBeVisible();
     await order.check('Panier avec le code promo');
 
-    await page.getByRole('link', { name: 'Valider la commande' }).click();
+    await page.getByRole('link', { name: 'Passer au paiement' }).click();
     await page.getByRole('button', { name: 'Passer la commande' }).click(); // rien n'est rempli
     await expect(page.getByRole('alert').getByRole('heading')).toHaveText('Veuillez vérifier 11 champs');
     await order.check('Paiement, toutes les erreurs');

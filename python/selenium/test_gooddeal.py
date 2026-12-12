@@ -16,7 +16,7 @@ def choose_size(driver, size):
 
 
 def add_tracksuit(driver, url, size="M"):
-    driver.get(url("product?id=tech-fleece-tracksuit"))
+    driver.get(url("product?id=fleece-tracksuit"))
     wait(driver).until(EC.element_to_be_clickable((By.ID, "add-to-cart")))
     choose_size(driver, size)
     driver.find_element(By.ID, "add-to-cart").click()
@@ -24,7 +24,7 @@ def add_tracksuit(driver, url, size="M"):
 
 
 def test_size_is_required(driver, url):
-    driver.get(url("product?id=tech-fleece-tracksuit"))
+    driver.get(url("product?id=fleece-tracksuit"))
     wait(driver).until(EC.element_to_be_clickable((By.ID, "add-to-cart"))).click()
     assert wait(driver).until(EC.visibility_of_element_located((By.ID, "size-error")))
 

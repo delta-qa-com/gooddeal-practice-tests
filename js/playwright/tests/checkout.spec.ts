@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 async function addTracksuitToCart(page: Page) {
-  await page.goto('product?id=tech-fleece-tracksuit');
+  await page.goto('product?id=fleece-tracksuit');
   await page.getByRole('radio', { name: 'S', exact: true }).check();
   await page.getByRole('button', { name: 'Add to Cart' }).click();
   await expect(page.getByRole('status')).toContainText('Added');

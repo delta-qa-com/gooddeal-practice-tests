@@ -18,13 +18,13 @@ module Journeys
   # Size M: the radio is drawn by its label, which takes the click.
   def choose_size_m = find("#sizes label", exact_text: "M").click
 
-  # Puts one Delta Tech Fleece Tracksuit, size M, in the cart, from its product page.
+  # Puts one Delta Fleece Tracksuit, size M, in the cart, from its product page.
   def add_tracksuit_to_cart
-    visit "product?id=tech-fleece-tracksuit"
-    expect(page).to have_css("h1", exact_text: "Delta Tech Fleece Tracksuit")
+    visit "product?id=fleece-tracksuit"
+    expect(page).to have_css("h1", exact_text: "Delta Fleece Tracksuit")
     choose_size_m
     click_button "Add to Cart"
-    expect(page).to have_css("#added", text: "Added 1 × Delta Tech Fleece Tracksuit")
+    expect(page).to have_css("#added", text: "Added 1 × Delta Fleece Tracksuit")
   end
 
   # Fills the checkout with a made-up address and the given test card.
@@ -55,8 +55,8 @@ module Journeys
     expect(page).to have_css("#search-status", exact_text: "2 results for “tracksuit”.")
     vision.check("Search results")
 
-    click_link "Delta Tech Fleece Tracksuit"
-    expect(page).to have_css("h1", exact_text: "Delta Tech Fleece Tracksuit")
+    click_link "Delta Fleece Tracksuit"
+    expect(page).to have_css("h1", exact_text: "Delta Fleece Tracksuit")
     click_button "Add to Cart" # no size chosen yet
     expect(page).to have_css("#size-error", exact_text: "Please select a size.")
     vision.check("Product, size missing")
@@ -65,7 +65,7 @@ module Journeys
     click_button "Increase quantity"
     expect(page).to have_field("Quantity", with: "2")
     click_button "Add to Cart"
-    expect(page).to have_css("#added", text: "Added 2 × Delta Tech Fleece Tracksuit (Black, M) to your cart.")
+    expect(page).to have_css("#added", text: "Added 2 × Delta Fleece Tracksuit (Black, M) to your cart.")
     vision.check("Product, added to the cart")
 
     click_link "View your cart"

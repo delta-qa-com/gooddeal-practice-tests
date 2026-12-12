@@ -51,12 +51,12 @@ def choose_size_m_twice(driver):
 
 
 def add_tracksuit_to_cart(driver, url):
-    """Puts one Delta Tech Fleece Tracksuit, size M, in the cart, from its product page."""
-    driver.get(url("product?id=tech-fleece-tracksuit"))
-    text_of(driver, "product-name", "Delta Tech Fleece Tracksuit")
+    """Puts one Delta Fleece Tracksuit, size M, in the cart, from its product page."""
+    driver.get(url("product?id=fleece-tracksuit"))
+    text_of(driver, "product-name", "Delta Fleece Tracksuit")
     driver.find_element(By.CSS_SELECTOR, 'input[name="size"][value="M"]').click()
     driver.find_element(By.ID, "add-to-cart").click()
-    text_of(driver, "added", "Added 1 × Delta Tech Fleece Tracksuit")
+    text_of(driver, "added", "Added 1 × Delta Fleece Tracksuit")
 
 
 def fill_checkout(driver, card_number):
@@ -113,15 +113,15 @@ def test_order_a_tracksuit(driver, url):
     assert text_of(driver, "search-status", "result") == "2 results for “tracksuit”."
     vision.check("Search results")
 
-    driver.find_element(By.PARTIAL_LINK_TEXT, "Delta Tech Fleece Tracksuit").click()
-    text_of(driver, "product-name", "Delta Tech Fleece Tracksuit")
+    driver.find_element(By.PARTIAL_LINK_TEXT, "Delta Fleece Tracksuit").click()
+    text_of(driver, "product-name", "Delta Fleece Tracksuit")
     driver.find_element(By.ID, "add-to-cart").click()  # no size chosen yet
     assert visible(driver, "size-error").text == "Please select a size."
     vision.check("Product, size missing")
 
     choose_size_m_twice(driver)
     driver.find_element(By.ID, "add-to-cart").click()
-    assert "Added 2 × Delta Tech Fleece Tracksuit (Black, M) to your cart." in visible(driver, "added").text
+    assert "Added 2 × Delta Fleece Tracksuit (Black, M) to your cart." in visible(driver, "added").text
     vision.check("Product, added to the cart")
 
     driver.find_element(By.LINK_TEXT, "View your cart").click()

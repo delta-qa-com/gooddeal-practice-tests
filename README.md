@@ -39,11 +39,11 @@ has run, `npx @delta-qa/vision wait --commit <sha>` reads it (Node.js 22 or late
 | Page | What to practise |
 |---|---|
 | [Shop](https://delta-qa.com/playground/) | product grid, search, filters by gender and category |
-| [Product](https://delta-qa.com/playground/product?id=tech-fleece-tracksuit) | colour, size required before adding to the cart, quantity |
+| [Product](https://delta-qa.com/playground/product?id=fleece-tracksuit) | colour, size required before adding to the cart, quantity |
 | [Cart](https://delta-qa.com/playground/cart) | quantities, removal, totals, promo code |
 | [Checkout](https://delta-qa.com/playground/checkout) | address form, country list drawn in the page, card checks, error summary |
 | [Sign in](https://delta-qa.com/playground/login) | demo account, wrong password |
-| [Join Us](https://delta-qa.com/playground/register) | sign-up form, field checks, password rules |
+| [Sign up](https://delta-qa.com/playground/register) | sign-up form, field checks, password rules |
 | [Contact us](https://delta-qa.com/playground/contact) | form validation, character counter, ticket number |
 | [Deals](https://delta-qa.com/playground/deals) | late content, loading on scroll, animations, a pop-up over the page, a button enabled after a delay, a message that disappears, a very slow answer, an error on the first try |
 
