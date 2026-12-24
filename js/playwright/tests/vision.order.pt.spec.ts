@@ -15,7 +15,7 @@ async function fillCheckout(page: Page, cardNumber: string) {
   await page.getByLabel('Nome completo').fill(shopper.fullName);
   await page.getByLabel('Endereço', { exact: true }).fill(shopper.address);
   await page.getByLabel('Cidade', { exact: true }).fill(shopper.city);
-  await page.getByLabel('CEP / Código postal', { exact: true }).fill(shopper.postalCode);
+  await page.getByLabel('CEP', { exact: true }).fill(shopper.postalCode);
   // O país é uma lista desenhada na página, não um <select> nativo.
   await page.getByRole('button', { name: /País/ }).click();
   await page.getByRole('option', { name: 'França' }).click();
