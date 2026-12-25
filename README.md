@@ -58,9 +58,13 @@ has run, `npx @delta-qa/vision wait --commit <sha>` reads it (Node.js 22 or late
 
 ### Why it suits automated tests
 
-- **Every page of the shop ends identical on every visit**: no random content, no date, no
-  animation, no sticky element, no ads, no cookie banner, no third-party resource. A screenshot
-  comparison stays green until the page really changes.
+- **Every page of the shop ends identical to the eye on every visit**: no random content, no date,
+  no animation, no sticky element, no ads, no cookie banner, no third-party resource.
+- **Below the eye, micro-variations change a few pixels at every visit**, as a real browser does from
+  one run to the next: whites, greys and black moved by one or two levels, the page moved down by 0
+  or 1 pixel, product figures a fraction of a pixel aside. No one sees them; a pixel-by-pixel
+  screenshot comparison reports them, and Delta-QA Vision does not. Add `?stable=1` to the address
+  to keep the pixels still for the rest of the tab (`?stable=0` turns them back on).
 - **Some answers take a fixed time, on purpose**, to practise waiting: search 1 s, add to cart 1 s,
   promo code 1 s, payment 2 s, sign-in 1.5 s, contact form 1 s. While the page waits, a note says
   so; once the answer has come, the page is the same as it would be without the wait. The tests

@@ -1,14 +1,16 @@
 import { test, expect } from '@playwright/test';
 
-// Every GoodDeal page is identical on every visit: a screenshot comparison stays green until
-// the page really changes. Run once with --update-snapshots to take the baselines.
+// GoodDeal changes a few pixels no one can see at every visit, as a real browser does from one run
+// to the next: a pixel-by-pixel screenshot comparison would fail on them. `?stable=1` keeps the
+// pixels still for the rest of the tab, so these screenshots stay green until the page really
+// changes. Run once with --update-snapshots to take the baselines.
 test('the shop looks the same as its baseline', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./?stable=1');
   await expect(page).toHaveScreenshot('shop.png', { fullPage: true });
 });
 
 test('the order confirmation, with its order number ignored', async ({ page }) => {
-  await page.goto('product?id=fleece-tracksuit');
+  await page.goto('product?id=fleece-tracksuit&stable=1');
   await page.getByRole('radio', { name: 'M', exact: true }).check();
   await page.getByRole('button', { name: 'Add to Cart' }).click();
   await expect(page.getByRole('status')).toContainText('Added');
